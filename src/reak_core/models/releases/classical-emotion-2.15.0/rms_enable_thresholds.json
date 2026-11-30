@@ -1,0 +1,27 @@
+{
+  "policy": "emotion_q1_except_anger_contempt_use_neutral_q3",
+  "fallback": "NEUTRAL",
+  "source": "classical-emotion-2.14.0 training windows after RMS floor",
+  "neutral_q2_mean_rms": 3.5468935244832465,
+  "neutral_q3_mean_rms": 4.743484912527945,
+  "class_q1_mean_rms": {
+    "NEUTRAL": 2.8930583000183105,
+    "HAPPINESS": 9.762410163879395,
+    "ANGER": 7.322573184967041,
+    "DISGUST": 8.700473070144653,
+    "FEAR": 9.205404281616211,
+    "SURPRISE": 7.987946033477783,
+    "SADNESS": 7.37066113948822,
+    "CONTEMPT": 7.453758239746094
+  },
+  "enable_min_mean_rms": {
+    "NEUTRAL": 0.0,
+    "HAPPINESS": 9.762410163879395,
+    "ANGER": 4.743484912527945,
+    "DISGUST": 8.700473070144653,
+    "FEAR": 9.205404281616211,
+    "SURPRISE": 7.987946033477783,
+    "SADNESS": 7.37066113948822,
+    "CONTEMPT": 4.743484912527945
+  }
+}

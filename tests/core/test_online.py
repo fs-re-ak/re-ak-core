@@ -236,8 +236,8 @@ def test_online_290_checkpoint_restores_neutral(session_copy):
 
 
 def test_online_calibration_free_emotions_score_without_subject_stats():
-    """``amplitude_calibration: none`` (the default) emits a label on the first valid window."""
-    release = load_model()
+    """``amplitude_calibration: none`` (2.15.0) emits a label on the first valid window."""
+    release = load_model("classical-emotion-2.15.0")
     assert release.amplitude_calibration == "none"
     online = OnlineEmotionClassifier(release, min_calibration_windows=60)
     data = np.random.default_rng(1).normal(scale=20.0, size=(8 * 250, 8))
@@ -246,6 +246,22 @@ def test_online_calibration_free_emotions_score_without_subject_stats():
     assert results and all(r.status != "calibrating" for r in results)
     assert any(r.status == "ok" and r.label for r in results)
     assert release._predictor._model._subject_mean is None
+
+
+def test_online_neutral_power_auto_calibrates_then_scores():
+    """2.16.1 buffers ``min_calibration_windows``, fits offsets once, then emits labels."""
+    release = load_model("classical-emotion-2.16.1")
+    assert release.amplitude_calibration == "neutral_power_auto"
+    online = OnlineEmotionClassifier(release, min_calibration_windows=10)
+    data = np.random.default_rng(2).normal(scale=20.0, size=(20 * 250, 8))
+    results = _replay(online, data)
+    calibrating = [r for r in results if r.status == "calibrating"]
+    ok = [r for r in results if r.status == "ok"]
+    assert len(calibrating) == 9
+    assert online.calibrated and online._power_offsets_uv2 is not None
+    assert ok and all(r.label for r in ok)
+    # Shared-model isolation: offsets stay on the classifier, not the loaded model.
+    assert release._predictor._model._power_offsets_uv2 is None
 
 
 def test_online_emotions_checkpoint_round_trip(session_copy, model):

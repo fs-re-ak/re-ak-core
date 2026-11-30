@@ -16,9 +16,11 @@ the post-processing and the training Neutral channel profile. It is written next
 apply and revert an equalization without Python. :func:`apply_channel_eq` and :func:`score` are the
 reference implementation of that spec; the C# implementation is pinned to them by a parity fixture.
 
-Only ``extended_nm_a_rmsunit`` (2.11.0 through 2.14.0) is supported: its 19 features are the RMS unit
-vector, the mean RMS, the zygomatic asymmetry and NM-A ratio (functions of the RMS), and the median
-frequencies and antagonist envelope correlation (invariant to a positive scale).
+Only ``extended_nm_a_rmsunit`` without an RMS enable gate or Neutral-power Auto (2.11.0 through
+2.14.0) is supported: its 19 features are the RMS unit vector, the mean RMS, the zygomatic
+asymmetry and NM-A ratio (functions of the RMS), and the median frequencies and antagonist
+envelope correlation (invariant to a positive scale). 2.15.0 / 2.16.1 stay out until those
+runtime steps are fields of the scoring spec.
 
 Author(s):
     RE-AK Technologies Inc., Fall 2026
@@ -111,13 +113,18 @@ def scoring_spec(model: EmotionModel) -> dict | None:
 
     Returns ``None`` when the model cannot be equalized from stored features: an unsupported
     feature set, a classifier other than ``StandardScaler`` + ``LogisticRegression``, a specialist
-    stage, Fear suppression, per-subject calibration, or the low-confidence relabel enabled.
+    stage, Fear suppression, per-subject calibration, an RMS enable gate, Neutral-power Auto, or
+    the low-confidence relabel enabled.
     """
     info = model.info
     if info.feature_set not in SUPPORTED_FEATURE_SETS:
         return None
+    if model.amplitude_calibration not in (None, "", "none"):
+        return None
     inner = _pipeline(model)
     if inner is None:
+        return None
+    if getattr(inner, "_rms_enable_thresholds", None) or getattr(inner, "_neutral_power_auto", None):
         return None
     try:
         from sklearn.linear_model import LogisticRegression

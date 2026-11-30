@@ -68,11 +68,15 @@ def feature_set_descriptor(model: EmotionModel) -> dict:
     info = model.info
     config = _release_config(info.release_dir)
     pre = model.preprocess
+    amplitude_calibration = config.get("amplitude_calibration") or "none"
+    npa = config.get("neutral_power_auto")
+    if isinstance(npa, dict) and npa.get("enabled"):
+        amplitude_calibration = "neutral_power_auto"
     extraction: dict = {
         "sample_rate_hz": EXG_SAMPLING_RATE,
         "bandpass_hz": [pre.bandpass_low, pre.bandpass_high],
         "notch_hz": pre.notch_hz,
-        "amplitude_calibration": config.get("amplitude_calibration") or "none",
+        "amplitude_calibration": amplitude_calibration,
         "input_channels": config.get("input_channels"),
         "drop_channels": config.get("drop_channels") or [],
         "apply_nlms": bool(config.get("apply_nlms")),

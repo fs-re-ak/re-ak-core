@@ -54,7 +54,13 @@ def _rms(windows: np.ndarray) -> np.ndarray:
 
 def test_spec_only_for_models_scored_from_stored_features():
     assert scoring_spec(load_model("classical-emotion-2.11.0")) is not None
-    for key in ("classical-emotion-2.5.0", "classical-emotion-2.9.0", "classical-emotion-2.10.0"):
+    for key in (
+        "classical-emotion-2.5.0",
+        "classical-emotion-2.9.0",
+        "classical-emotion-2.10.0",
+        "classical-emotion-2.15.0",
+        "classical-emotion-2.16.1",
+    ):
         assert scoring_spec(load_model(key)) is None
 
 
@@ -97,7 +103,7 @@ def test_offset_floor_keeps_channels_positive(spec):
 
 def test_scoring_model_sidecar_reproduces_stored_labels(session_copy):
     root = session_copy("baseline")
-    compute_emotions(root, force=True)
+    compute_emotions(root, MODEL, force=True)
     with open(os.path.join(root, "features", "emotions", "scoring_model.json"), encoding="utf-8") as fh:
         spec = json.load(fh)
     inputs = pd.read_csv(os.path.join(root, "features", "emotions", "emotionClassifierInputs.csv"))

@@ -5,13 +5,30 @@ that is not backward compatible in the public API or in the output format (files
 major version. A bug fix that corrects output values without changing their format is a patch release, and is
 listed under "Fixed" with the affected files.
 
+## Unreleased
+
+## 1.7.0
+
+### Added
+
+- classical-emotion **2.15.0** (`extended_nm_a_rmsunit`, same classifier as 2.14.0) with an RMS
+  enable gate: non-NEUTRAL labels below emotion-specific mean channel-RMS floors become NEUTRAL.
+- classical-emotion **2.16.1** (same classifier + gate as 2.15.0) with recording-level Neutral
+  power Auto (`set_subject_context` once per recording; online approximates with the first
+  `min_calibration_windows` valid windows and keeps offsets per headset on a shared model).
+
+### Changed
+
+- Alias `standard-latest` (and `DEFAULT_MODEL`) now resolves to **classical-emotion 2.16.1**
+  (was 2.14.0). Exact release keys still select that release; `classical-emotion` remains 2.5.0.
+- Equalizer `scoring_spec` stays limited to 2.11.0–2.14.0 until the RMS enable gate and
+  Neutral-power Auto are fields of the spec.
+
 ## 1.6.0
 
 - feat(femg): add an equalizer scoring spec for stored emotion feature vectors
 - feat(femg): describe emotion feature vectors with a signed feature-set sidecar
 - fix(online): score calibration-free emotion models immediately
-
-## Unreleased
 
 ### Added
 

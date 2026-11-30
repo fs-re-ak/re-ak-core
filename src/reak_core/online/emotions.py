@@ -8,16 +8,18 @@ the offline computation, all forced by causality:
 
 - Filters: the release's notch and bandpass run forward only (``sosfilt`` with state) instead of
   zero-phase over the whole recording. RMS, WL and MDF depend on magnitude, so the change is small.
-- Calibration: releases with ``amplitude_calibration`` ``"none"`` (2.7.0, 2.11.0–2.14.0) do not
+- Calibration: releases with ``amplitude_calibration`` ``"none"`` (2.7.0, 2.11.0–2.15.0) do not
   use subject stats. The first valid window after the filter warm-up is scored; nothing is buffered
-  and ``set_amplitude_stats`` is not called. Other releases keep a ring buffer of the last
-  ``calibration_windows`` valid windows (default 600 = 5 min at 2 Hz), recomputed at every window
-  with the release's own math (gated p95 + cold-start prior for 2.6.0, mean / std otherwise).
-  2.9.0 / 2.10.0 do not use that buffer: each classifier keeps the release's causal neutral
-  (``advance_to`` the window start, predict, then ``push`` the finished window) so two headsets can
-  share one loaded model. No label is emitted until ``min_calibration_windows`` windows (default
-  60 = 30 s) have been seen, except for ``"none"``; session-neutral releases still push those
-  windows so the neutral is not left on the prior.
+  and ``set_amplitude_stats`` is not called. ``"neutral_power_auto"`` (2.16.1) buffers the first
+  ``min_calibration_windows`` valid windows, calls ``set_subject_context`` once, then reuses the
+  fitted power offsets (installed on the shared model before each predict so several headsets can
+  share one load). Other releases keep a ring buffer of the last ``calibration_windows`` valid
+  windows (default 600 = 5 min at 2 Hz), recomputed at every window with the release's own math
+  (gated p95 + cold-start prior for 2.6.0, mean / std otherwise). 2.9.0 / 2.10.0 do not use that
+  buffer: each classifier keeps the release's causal neutral (``advance_to`` the window start,
+  predict, then ``push`` the finished window). No label is emitted until
+  ``min_calibration_windows`` windows (default 60 = 30 s) have been seen, except for ``"none"``;
+  session-neutral and Neutral-power-Auto releases still collect those windows before scoring.
 - High-RMS artifact rule: a window whose summed RMS exceeds the threshold takes the label of the latest
   clean window within ``max_gap`` windows **before** it (never after), otherwise Neutral.
 
@@ -113,6 +115,7 @@ class OnlineEmotionClassifier:
         self._filter = CausalSosFilter(self._sos, N_CHANNELS)
         self._windower = Windower(WINDOW_SAMPLES, STEP_SAMPLES, warmup=FILTER_WARMUP_SAMPLES)
         self._session_neutral = self.model.amplitude_calibration == "session_neutral_p20"
+        self._neutral_power_auto = self.model.amplitude_calibration == "neutral_power_auto"
         self._calibration_free = self.model.amplitude_calibration == "none"
         self.reset()
 
@@ -129,15 +132,21 @@ class OnlineEmotionClassifier:
         self._filter.reset()
         self._windower.reset()
         self._neutral_state: dict | None = None
+        self._npa_windows: list[np.ndarray] = []
+        self._power_offsets_uv2: np.ndarray | None = None
 
     @property
     def n_calibration_windows(self) -> int:
+        if self._neutral_power_auto:
+            return len(self._npa_windows)
         return len(self._rms)
 
     @property
     def calibrated(self) -> bool:
         if self._calibration_free:
             return True
+        if self._neutral_power_auto:
+            return self._power_offsets_uv2 is not None
         return len(self._rms) >= self.min_calibration_windows
 
     # -- Processing ---------------------------------------------------------------------------------
@@ -177,6 +186,10 @@ class OnlineEmotionClassifier:
         wl = np.sum(np.abs(np.diff(window[self._emg], axis=1)), axis=1)
         if self._calibration_free:
             result = self.model.predict(window)
+        elif self._neutral_power_auto:
+            result = self._predict_neutral_power_auto(window)
+            if result is None:
+                return OnlineEmotionResult(status="calibrating", channel_rms=rms, **base)
         else:
             self._rms.append(rms)
             self._wl.append(wl)
@@ -231,6 +244,39 @@ class OnlineEmotionClassifier:
             out.label, out.confidence = "Neutral", 1.0
             out.intensities = {c: (1.0 if c == "Neutral" else 0.0) for c in EMOTION_COLUMNS}
             out.relabel_reason = "high_rms_neutral"
+
+    def _predict_neutral_power_auto(self, window: np.ndarray):
+        """Fit Neutral power Auto once from the first windows, then score with those offsets.
+
+        Offline 2.16.1 uses the whole recording; online approximates with the first
+        ``min_calibration_windows`` valid windows. Offsets are kept on this classifier and installed
+        on the shared model around each ``predict`` so headsets do not overwrite each other.
+        Returns ``None`` while still buffering.
+        """
+        if self._power_offsets_uv2 is None:
+            self._npa_windows.append(np.asarray(window, dtype=np.float64, copy=True))
+            if len(self._npa_windows) < self.min_calibration_windows:
+                return None
+            inner = self.model._predictor._model
+            previous = getattr(inner, "_power_offsets_uv2", None)
+            try:
+                self.model.set_subject_context(np.stack(self._npa_windows))
+                offsets = getattr(inner, "_power_offsets_uv2", None)
+                if offsets is None:
+                    raise RuntimeError(f"{self.model.info.key}: neutral_power_auto did not store offsets")
+                self._power_offsets_uv2 = np.asarray(offsets, dtype=np.float64).copy()
+            finally:
+                inner._power_offsets_uv2 = previous
+        return self._predict_with_power_offsets(window)
+
+    def _predict_with_power_offsets(self, window: np.ndarray):
+        inner = self.model._predictor._model
+        previous = getattr(inner, "_power_offsets_uv2", None)
+        try:
+            inner._power_offsets_uv2 = self._power_offsets_uv2
+            return self.model.predict(window)
+        finally:
+            inner._power_offsets_uv2 = previous
 
     def _predict_session_neutral(self, window: np.ndarray, start: int):
         """Score one window with this headset's causal neutral, then store the finished window.
@@ -294,6 +340,9 @@ class OnlineEmotionClassifier:
         }
         if self._neutral_state is not None:
             state["session_neutral"] = self._neutral_state
+        if self._power_offsets_uv2 is not None:
+            state["power_offsets_uv2"] = self._power_offsets_uv2.tolist()
+            state["npa_windows"] = [w.tolist() for w in self._npa_windows]
         return state
 
     def load_state_dict(self, state: dict) -> None:
@@ -304,3 +353,7 @@ class OnlineEmotionClassifier:
         self._wl.extend(np.asarray(w, dtype=np.float64) for w in state.get("wl", []))
         neutral = state.get("session_neutral")
         self._neutral_state = neutral if isinstance(neutral, dict) else None
+        offsets = state.get("power_offsets_uv2")
+        if offsets is not None:
+            self._power_offsets_uv2 = np.asarray(offsets, dtype=np.float64)
+            self._npa_windows = [np.asarray(w, dtype=np.float64) for w in state.get("npa_windows", [])]
