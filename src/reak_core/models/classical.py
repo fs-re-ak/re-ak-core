@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 RE-AK Technologies Inc.
 """
-Classical-emotion releases (2.5.0 through 2.14.0) as :class:`EmotionModel`.
+Classical-emotion releases (2.5.0 through 2.16.1) as :class:`EmotionModel`.
 
 Each release ships its own ``exg_emotion`` runtime, and its ``pipeline.joblib`` references that
 package by name. Loading a release therefore puts its folder first on ``sys.path`` and evicts any
@@ -11,7 +11,8 @@ release code that runs is the code the model was exported with.
 Per-subject calibration depends on the release: 2.5.0 / 2.6.0 need :meth:`set_subject_context`
 before the first :meth:`predict`; 2.8.0 needs it for the floor baseline; 2.9.0 and 2.10.0 need it
 for the session-neutral p20 (their live path is the release's causal update, driven by
-``reak_core.online``); 2.7.0, 2.11.0, 2.12.0, 2.13.0 and 2.14.0 are calibration-free. Call :meth:`reset`
+``reak_core.online``); 2.16.1 needs it for Neutral power Auto (recording-level offsets);
+2.7.0, 2.11.0–2.15.0 are calibration-free (2.15.0 adds an RMS enable gate only). Call :meth:`reset`
 between recordings.
 
 Author(s):
@@ -161,6 +162,10 @@ class ClassicalReleaseModel(EmotionModel):
         inner._subject_wl_std = None
         if hasattr(inner, "_floor_baselines"):
             inner._floor_baselines = None
+        if hasattr(inner, "_power_offsets_uv2"):
+            inner._power_offsets_uv2 = None
+        if hasattr(inner, "last_calibration"):
+            inner.last_calibration = None
 
     def set_subject_context(self, windows: np.ndarray) -> None:
         self._predictor.set_subject_context(windows)
@@ -170,13 +175,17 @@ class ClassicalReleaseModel(EmotionModel):
     @property
     def amplitude_calibration(self) -> str:
         """``"gated_prior"`` (2.6.0), ``"floor_baseline"`` (2.8.0), ``"session_neutral_p20"`` (2.9.0 / 2.10.0),
-        ``"none"`` (2.7.0 / 2.11.0 / 2.12.0 / 2.13.0 / 2.14.0), or ``"mean_std"``.
+        ``"neutral_power_auto"`` (2.16.1), ``"none"`` (2.7.0 / 2.11.0–2.15.0), or ``"mean_std"``.
         """
+        config = self.release.config()
+        npa = config.get("neutral_power_auto")
+        if isinstance(npa, dict) and npa.get("enabled"):
+            return "neutral_power_auto"
         inner = self._predictor._model
         declared = getattr(inner, "_amplitude_calibration", None)
         if declared:
             return str(declared)
-        return str(self.release.config().get("amplitude_calibration") or "mean_std")
+        return str(config.get("amplitude_calibration") or "mean_std")
 
     @property
     def emg_indices(self) -> list[int]:
