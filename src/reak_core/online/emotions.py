@@ -11,9 +11,12 @@ the offline computation, all forced by causality:
 - Calibration: releases with ``amplitude_calibration`` ``"none"`` (2.7.0, 2.11.0–2.15.0) do not
   use subject stats. The first valid window after the filter warm-up is scored; nothing is buffered
   and ``set_amplitude_stats`` is not called. ``"neutral_power_auto"`` (2.16.1) buffers the first
-  ``min_calibration_windows`` valid windows, calls ``set_subject_context`` once, then reuses the
-  fitted power offsets (installed on the shared model before each predict so several headsets can
-  share one load). Other releases keep a ring buffer of the last ``calibration_windows`` valid
+  ``min_calibration_windows`` valid windows and calls ``set_subject_context`` once for the initial
+  offsets; afterwards each window is scored twice — without offsets to decide whether its raw
+  channel power joins the Neutral ring (same no-EQ Neutral set as offline Auto), and with the
+  current offsets for the live label. High-RMS windows skip the ring update. Offsets stay on this
+  classifier and are installed on the shared model around each predict so several headsets can
+  share one load. Other releases keep a ring buffer of the last ``calibration_windows`` valid
   windows (default 600 = 5 min at 2 Hz), recomputed at every window with the release's own math
   (gated p95 + cold-start prior for 2.6.0, mean / std otherwise). 2.9.0 / 2.10.0 do not use that
   buffer: each classifier keeps the release's causal neutral (``advance_to`` the window start,
@@ -47,6 +50,9 @@ from reak_core.online.stream import CausalSosFilter, SampleClock, Windower
 
 FILTER_WARMUP_SAMPLES = EXG_SAMPLING_RATE
 """Samples skipped after a (re)start before the first window, while the filters settle (1 s)."""
+
+_CURRENT_OFFSETS = object()
+"""Sentinel: use this headset's stored Neutral-power offsets in ``_predict_with_power_offsets``."""
 
 
 @dataclass
@@ -133,12 +139,17 @@ class OnlineEmotionClassifier:
         self._windower.reset()
         self._neutral_state: dict | None = None
         self._npa_windows: list[np.ndarray] = []
+        self._npa_neutral_powers: deque[np.ndarray] = deque(maxlen=self.calibration_windows)
+        self._npa_ref_power: np.ndarray | None = None
+        self._npa_offset_mode: str = "any"
         self._power_offsets_uv2: np.ndarray | None = None
 
     @property
     def n_calibration_windows(self) -> int:
         if self._neutral_power_auto:
-            return len(self._npa_windows)
+            if self._power_offsets_uv2 is None:
+                return len(self._npa_windows)
+            return len(self._npa_neutral_powers)
         return len(self._rms)
 
     @property
@@ -187,7 +198,9 @@ class OnlineEmotionClassifier:
         if self._calibration_free:
             result = self.model.predict(window)
         elif self._neutral_power_auto:
-            result = self._predict_neutral_power_auto(window)
+            # High-RMS windows still get a live label after warm-up, but must not enter the Neutral ring.
+            artifact_preview = bool(rms.sum() > self.post.high_rms_threshold_uv)
+            result = self._predict_neutral_power_auto(window, update_calibration=not artifact_preview)
             if result is None:
                 return OnlineEmotionResult(status="calibrating", channel_rms=rms, **base)
         else:
@@ -245,35 +258,79 @@ class OnlineEmotionClassifier:
             out.intensities = {c: (1.0 if c == "Neutral" else 0.0) for c in EMOTION_COLUMNS}
             out.relabel_reason = "high_rms_neutral"
 
-    def _predict_neutral_power_auto(self, window: np.ndarray):
-        """Fit Neutral power Auto once from the first windows, then score with those offsets.
+    def _predict_neutral_power_auto(self, window: np.ndarray, *, update_calibration: bool = True):
+        """Initial Auto on the warm-up buffer, then dual-path continuous Neutral power updates.
 
-        Offline 2.16.1 uses the whole recording; online approximates with the first
-        ``min_calibration_windows`` valid windows. Offsets are kept on this classifier and installed
-        on the shared model around each ``predict`` so headsets do not overwrite each other.
+        Offline 2.16.1 fits once on the whole recording. Online: buffer
+        ``min_calibration_windows`` valid windows and call ``set_subject_context`` once; seed a
+        Neutral-power ring from no-EQ Neutrals in that buffer; afterwards score without offsets to
+        decide ring membership (avoids Neutral chasing) and with offsets for the live label.
+        Offsets stay on this classifier and are installed on the shared model around each predict.
         Returns ``None`` while still buffering.
         """
         if self._power_offsets_uv2 is None:
             self._npa_windows.append(np.asarray(window, dtype=np.float64, copy=True))
             if len(self._npa_windows) < self.min_calibration_windows:
                 return None
-            inner = self.model._predictor._model
-            previous = getattr(inner, "_power_offsets_uv2", None)
-            try:
-                self.model.set_subject_context(np.stack(self._npa_windows))
-                offsets = getattr(inner, "_power_offsets_uv2", None)
-                if offsets is None:
-                    raise RuntimeError(f"{self.model.info.key}: neutral_power_auto did not store offsets")
-                self._power_offsets_uv2 = np.asarray(offsets, dtype=np.float64).copy()
-            finally:
-                inner._power_offsets_uv2 = previous
+            self._fit_initial_neutral_power_auto()
+        elif update_calibration:
+            raw = self._predict_with_power_offsets(window, offsets=None)
+            if str(raw.label).upper() == "NEUTRAL":
+                power = np.mean(np.asarray(window, dtype=np.float64) ** 2, axis=1)
+                self._npa_neutral_powers.append(power)
+                self._refresh_power_offsets_from_neutral_powers()
         return self._predict_with_power_offsets(window)
 
-    def _predict_with_power_offsets(self, window: np.ndarray):
+    def _fit_initial_neutral_power_auto(self) -> None:
+        """Run recording Auto on the warm-up windows and seed the continuous Neutral-power ring."""
+        self._npa_ensure_config()
         inner = self.model._predictor._model
         previous = getattr(inner, "_power_offsets_uv2", None)
         try:
-            inner._power_offsets_uv2 = self._power_offsets_uv2
+            self.model.set_subject_context(np.stack(self._npa_windows))
+            offsets = getattr(inner, "_power_offsets_uv2", None)
+            if offsets is None:
+                raise RuntimeError(f"{self.model.info.key}: neutral_power_auto did not store offsets")
+            self._power_offsets_uv2 = np.asarray(offsets, dtype=np.float64).copy()
+        finally:
+            inner._power_offsets_uv2 = previous
+        for warm in self._npa_windows:
+            raw = self._predict_with_power_offsets(warm, offsets=None)
+            if str(raw.label).upper() == "NEUTRAL":
+                self._npa_neutral_powers.append(np.mean(np.asarray(warm, dtype=np.float64) ** 2, axis=1))
+        self._npa_windows.clear()
+
+    def _npa_ensure_config(self) -> None:
+        if self._npa_ref_power is not None:
+            return
+        inner = self.model._predictor._model
+        ref = getattr(inner, "_eq_ref_power", None)
+        if ref is None:
+            raise RuntimeError(
+                f"{self.model.info.key}: neutral_power_auto requires eq_reference_neutral.json"
+            )
+        self._npa_ref_power = np.asarray(ref, dtype=np.float64).copy()
+        cfg = self.model.release.config().get("neutral_power_auto") or {}
+        self._npa_offset_mode = str(cfg.get("offset_mode", "any"))
+
+    def _refresh_power_offsets_from_neutral_powers(self) -> None:
+        """``o = P_ref − median(P_neutral)``, matching offline Auto with ``max_iters=1``."""
+        if not self._npa_neutral_powers or self._npa_ref_power is None:
+            return
+        p_user = np.median(np.stack(self._npa_neutral_powers), axis=0)
+        new_offsets = self._npa_ref_power - p_user
+        if self._npa_offset_mode == "remove_only":
+            new_offsets = np.maximum(new_offsets, 0.0)
+        self._power_offsets_uv2 = np.asarray(new_offsets, dtype=np.float64)
+
+    def _predict_with_power_offsets(self, window: np.ndarray, offsets: np.ndarray | None | object = _CURRENT_OFFSETS):
+        """Score ``window`` with the given offsets (default: this headset's current offsets)."""
+        if offsets is _CURRENT_OFFSETS:
+            offsets = self._power_offsets_uv2
+        inner = self.model._predictor._model
+        previous = getattr(inner, "_power_offsets_uv2", None)
+        try:
+            inner._power_offsets_uv2 = None if offsets is None else np.asarray(offsets, dtype=np.float64)
             return self.model.predict(window)
         finally:
             inner._power_offsets_uv2 = previous
@@ -342,6 +399,11 @@ class OnlineEmotionClassifier:
             state["session_neutral"] = self._neutral_state
         if self._power_offsets_uv2 is not None:
             state["power_offsets_uv2"] = self._power_offsets_uv2.tolist()
+            state["npa_neutral_powers"] = [p.tolist() for p in self._npa_neutral_powers]
+            state["npa_offset_mode"] = self._npa_offset_mode
+            if self._npa_ref_power is not None:
+                state["npa_ref_power"] = self._npa_ref_power.tolist()
+        elif self._npa_windows:
             state["npa_windows"] = [w.tolist() for w in self._npa_windows]
         return state
 
@@ -356,4 +418,13 @@ class OnlineEmotionClassifier:
         offsets = state.get("power_offsets_uv2")
         if offsets is not None:
             self._power_offsets_uv2 = np.asarray(offsets, dtype=np.float64)
+            self._npa_neutral_powers.extend(
+                np.asarray(p, dtype=np.float64) for p in state.get("npa_neutral_powers", [])
+            )
+            if "npa_ref_power" in state:
+                self._npa_ref_power = np.asarray(state["npa_ref_power"], dtype=np.float64)
+            else:
+                self._npa_ensure_config()
+            self._npa_offset_mode = str(state.get("npa_offset_mode", self._npa_offset_mode))
+        else:
             self._npa_windows = [np.asarray(w, dtype=np.float64) for w in state.get("npa_windows", [])]
