@@ -7,6 +7,12 @@ listed under "Fixed" with the affected files.
 
 ## Unreleased
 
+### Changed
+
+- Online Neutral power Auto (2.16.1): after the initial warm-up fit, keep updating per-headset
+  offsets from a ring of channel powers whose **no-EQ** label is Neutral (live labels still use
+  the EQ path). High-RMS windows skip the ring update so live Neutral chasing stays off.
+
 ## 1.7.0
 
 ### Added

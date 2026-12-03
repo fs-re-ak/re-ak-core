@@ -249,7 +249,7 @@ def test_online_calibration_free_emotions_score_without_subject_stats():
 
 
 def test_online_neutral_power_auto_calibrates_then_scores():
-    """2.16.1 buffers ``min_calibration_windows``, fits offsets once, then emits labels."""
+    """2.16.1 buffers ``min_calibration_windows``, fits offsets, then emits labels."""
     release = load_model("classical-emotion-2.16.1")
     assert release.amplitude_calibration == "neutral_power_auto"
     online = OnlineEmotionClassifier(release, min_calibration_windows=10)
@@ -262,6 +262,61 @@ def test_online_neutral_power_auto_calibrates_then_scores():
     assert ok and all(r.label for r in ok)
     # Shared-model isolation: offsets stay on the classifier, not the loaded model.
     assert release._predictor._model._power_offsets_uv2 is None
+
+
+def _push_from(processor, data: np.ndarray, first_sample: int = 0, block: int = BLOCK) -> list:
+    """Like ``_replay``, but continues the session timeline at ``first_sample``."""
+    out = []
+    for start in range(0, len(data), block):
+        out += processor.push(data[start : start + block], first_sample + start)
+    return out
+
+
+def test_online_neutral_power_auto_updates_from_no_eq_neutrals():
+    """After warm-up, no-EQ Neutrals join the power ring and can refresh offsets."""
+    release = load_model("classical-emotion-2.16.1")
+    online = OnlineEmotionClassifier(release, min_calibration_windows=10, calibration_windows=60)
+    rng = np.random.default_rng(3)
+    # Low-amplitude noise scores as Neutral under 2.16.1 (higher scales rarely do).
+    warm = rng.normal(scale=5.0, size=(12 * 250, 8))
+    _push_from(online, warm)
+    assert online.calibrated
+    seeded = len(online._npa_neutral_powers)
+    assert seeded >= 1
+    before = online._power_offsets_uv2.copy()
+    # Quieter continuation: more no-EQ Neutrals at a different power → median (and offsets) move.
+    quiet = rng.normal(scale=1.0, size=(30 * 250, 8))
+    _push_from(online, quiet, first_sample=len(warm))
+    assert len(online._npa_neutral_powers) > seeded
+    assert not np.allclose(online._power_offsets_uv2, before)
+    assert release._predictor._model._power_offsets_uv2 is None
+
+
+def test_online_neutral_power_auto_skips_high_rms_for_ring():
+    """High-RMS windows still score live but do not change the Neutral-power ring."""
+    release = load_model("classical-emotion-2.16.1")
+    online = OnlineEmotionClassifier(release, min_calibration_windows=10)
+    rng = np.random.default_rng(4)
+    warm = rng.normal(scale=5.0, size=(12 * 250, 8))
+    _push_from(online, warm)
+    assert online.calibrated and online._npa_neutral_powers
+    ring_before = [p.copy() for p in online._npa_neutral_powers]
+    t = np.arange(8 * 250) / 250.0
+    loud = 300.0 * np.sin(2 * np.pi * 40.0 * t)[:, None] * np.ones((1, 8))
+    results = _push_from(online, loud, first_sample=len(warm))
+    assert any(r.status == "ok" and r.high_rms_artifact for r in results)
+    assert len(online._npa_neutral_powers) == len(ring_before)
+    assert all(np.allclose(a, b) for a, b in zip(online._npa_neutral_powers, ring_before))
+
+
+def test_online_neutral_power_auto_checkpoint_round_trip():
+    release = load_model("classical-emotion-2.16.1")
+    a = OnlineEmotionClassifier(release, min_calibration_windows=10)
+    _push_from(a, np.random.default_rng(5).normal(scale=5.0, size=(20 * 250, 8)))
+    b = OnlineEmotionClassifier(release, min_calibration_windows=10)
+    b.load_state_dict(a.state_dict())
+    assert b.calibrated and np.allclose(b._power_offsets_uv2, a._power_offsets_uv2)
+    assert len(b._npa_neutral_powers) == len(a._npa_neutral_powers)
 
 
 def test_online_emotions_checkpoint_round_trip(session_copy, model):
