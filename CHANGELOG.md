@@ -5,6 +5,10 @@ that is not backward compatible in the public API or in the output format (files
 major version. A bug fix that corrects output values without changing their format is a patch release, and is
 listed under "Fixed" with the affected files.
 
+## 1.8.0
+
+- feat(online): dual-path continuous Neutral power Auto for live 2.16.1
+
 ## Unreleased
 
 ### Changed
