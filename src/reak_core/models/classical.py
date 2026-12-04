@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 RE-AK Technologies Inc.
 """
-Classical-emotion releases (2.5.0 through 2.16.3) as :class:`EmotionModel`.
+Classical-emotion releases (2.5.0 through 2.16.4) as :class:`EmotionModel`.
 
 Each release ships its own ``exg_emotion`` runtime, and its ``pipeline.joblib`` references that
 package by name. Loading a release therefore puts its folder first on ``sys.path`` and evicts any
@@ -11,10 +11,11 @@ release code that runs is the code the model was exported with.
 Per-subject calibration depends on the release: 2.5.0 / 2.6.0 need :meth:`set_subject_context`
 before the first :meth:`predict`; 2.8.0 needs it for the floor baseline; 2.9.0 and 2.10.0 need it
 for the session-neutral p20 (their live path is the release's causal update, driven by
-``reak_core.online``); 2.16.1 / 2.16.3 need it for Neutral power Auto (recording-level offsets);
-2.7.0, 2.11.0–2.15.0 are calibration-free (2.15.0 adds an RMS enable gate only). 2.16.3 may emit
+``reak_core.online``); 2.16.1+ need it for Neutral power Auto (recording-level offsets);
+2.7.0, 2.11.0–2.15.0 are calibration-free (2.15.0 adds an RMS enable gate only). 2.16.3+ may emit
 ``ANGER-LOW``; the wrapper collapses that to public ``Anger`` and keeps the raw string on
-``emitted_label`` for feature files. Call :meth:`reset` between recordings.
+``emitted_label`` for feature files. 2.16.4 exposes runtime RMS enable-floor tuning on this
+wrapper. Call :meth:`reset` between recordings.
 
 Author(s):
     RE-AK Technologies Inc., Fall 2026
@@ -177,7 +178,7 @@ class ClassicalReleaseModel(EmotionModel):
     @property
     def amplitude_calibration(self) -> str:
         """``"gated_prior"`` (2.6.0), ``"floor_baseline"`` (2.8.0), ``"session_neutral_p20"`` (2.9.0 / 2.10.0),
-        ``"neutral_power_auto"`` (2.16.1 / 2.16.3), ``"none"`` (2.7.0 / 2.11.0–2.15.0), or ``"mean_std"``.
+        ``"neutral_power_auto"`` (2.16.1+), ``"none"`` (2.7.0 / 2.11.0–2.15.0), or ``"mean_std"``.
         """
         config = self.release.config()
         npa = config.get("neutral_power_auto")
@@ -234,6 +235,56 @@ class ClassicalReleaseModel(EmotionModel):
         inner._subject_std = np.asarray(rms_scale, dtype=np.float64)
         inner._subject_wl_mean = np.asarray(wl_loc, dtype=np.float64)
         inner._subject_wl_std = np.asarray(wl_scale, dtype=np.float64)
+
+    # -- Runtime RMS enable gate (2.16.4+) ----------------------------------------------------------
+
+    def get_rms_enable_thresholds(self) -> dict[str, float]:
+        fn = getattr(self._predictor, "get_rms_enable_thresholds", None)
+        return dict(fn()) if fn is not None else {}
+
+    def get_default_rms_enable_thresholds(self) -> dict[str, float]:
+        fn = getattr(self._predictor, "get_default_rms_enable_thresholds", None)
+        return dict(fn()) if fn is not None else {}
+
+    def set_rms_enable_thresholds(
+        self,
+        thresholds: dict[str, float] | None = None,
+        *,
+        merge: bool = True,
+        **per_emotion: float,
+    ) -> dict[str, float]:
+        fn = getattr(self._predictor, "set_rms_enable_thresholds", None)
+        if fn is None:
+            raise AttributeError(f"{self.info.key} does not support RMS enable tuning")
+        return dict(fn(thresholds, merge=merge, **per_emotion))
+
+    def reset_rms_enable_thresholds(self) -> dict[str, float]:
+        fn = getattr(self._predictor, "reset_rms_enable_thresholds", None)
+        if fn is None:
+            raise AttributeError(f"{self.info.key} does not support RMS enable tuning")
+        return dict(fn())
+
+    def get_rms_under_gate_labels(self) -> dict[str, str]:
+        fn = getattr(self._predictor, "get_rms_under_gate_labels", None)
+        return dict(fn()) if fn is not None else {}
+
+    def set_rms_under_gate_labels(
+        self,
+        mapping: dict[str, str] | None = None,
+        *,
+        merge: bool = True,
+        **per_emotion: str,
+    ) -> dict[str, str]:
+        fn = getattr(self._predictor, "set_rms_under_gate_labels", None)
+        if fn is None:
+            raise AttributeError(f"{self.info.key} does not support under-gate tuning")
+        return dict(fn(mapping, merge=merge, **per_emotion))
+
+    def reset_rms_under_gate_labels(self) -> dict[str, str]:
+        fn = getattr(self._predictor, "reset_rms_under_gate_labels", None)
+        if fn is None:
+            raise AttributeError(f"{self.info.key} does not support under-gate tuning")
+        return dict(fn())
 
     def predict(self, samples: np.ndarray) -> EmotionWindowResult:
         prediction = self._predictor.predict(samples)
