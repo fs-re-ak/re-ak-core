@@ -70,7 +70,21 @@ class EmotionRun:
     skipped: bool = False
 
 
+def _is_anger_low(result: EmotionWindowResult) -> bool:
+    return (result.emitted_label or "").upper() == "ANGER-LOW"
+
+
+def _feature_label(result: EmotionWindowResult) -> str:
+    """Label written to ``PredictedLabel`` (keeps raw ``ANGER-LOW`` when present)."""
+    if _is_anger_low(result):
+        return "ANGER-LOW"
+    return result.label
+
+
 def _intensities(result: EmotionWindowResult, one_hot: bool) -> list[float]:
+    # 2.16.3: under-gate Anger is ANGER-LOW in features; Emotions/live get a soft 8-way split.
+    if _is_anger_low(result):
+        return [0.5 if c in ("Anger", "Neutral") else 0.0 for c in EMOTION_COLUMNS]
     if not one_hot:
         return [float(result.probabilities.get(c, 0.0)) for c in EMOTION_COLUMNS]
     winner = result.label
@@ -153,7 +167,7 @@ def compute_emotions(
 ) -> EmotionRun | None:
     """Compute and write the emotion outputs of a session.
 
-    ``model`` is a model key or alias (default ``standard-latest`` → 2.16.1) or a loaded model.
+    ``model`` is a model key or alias (default ``standard-latest`` → 2.16.3) or a loaded model.
     The post-processing parameters override the release defaults (decision D8). Existing outputs
     produced by the same model are kept unless ``force`` is set. Returns ``None`` when the session
     has no usable EXG.
@@ -207,7 +221,7 @@ def compute_emotions(
         model_rows.append(
             [window.timestamp]
             + result.model_features.tolist()
-            + [result.label, _confidence(result, post.one_hot)]
+            + [_feature_label(result), _confidence(result, post.one_hot)]
             + result.channel_rms.tolist()
         )
 

@@ -10,13 +10,14 @@ the offline computation, all forced by causality:
   zero-phase over the whole recording. RMS, WL and MDF depend on magnitude, so the change is small.
 - Calibration: releases with ``amplitude_calibration`` ``"none"`` (2.7.0, 2.11.0–2.15.0) do not
   use subject stats. The first valid window after the filter warm-up is scored; nothing is buffered
-  and ``set_amplitude_stats`` is not called. ``"neutral_power_auto"`` (2.16.1) buffers the first
-  ``min_calibration_windows`` valid windows and calls ``set_subject_context`` once for the initial
-  offsets; afterwards each window is scored twice — without offsets to decide whether its raw
-  channel power joins the Neutral ring (same no-EQ Neutral set as offline Auto), and with the
-  current offsets for the live label. High-RMS windows skip the ring update. Offsets stay on this
-  classifier and are installed on the shared model around each predict so several headsets can
-  share one load. Other releases keep a ring buffer of the last ``calibration_windows`` valid
+  and ``set_amplitude_stats`` is not called. ``"neutral_power_auto"`` (2.16.1 / 2.16.3) buffers the
+  first ``min_calibration_windows`` valid windows and calls ``set_subject_context`` once for the
+  initial offsets; afterwards each window is scored twice — without offsets to decide whether its
+  raw channel power joins the Neutral ring (same no-EQ Neutral set as offline Auto; ``ANGER-LOW``
+  counts as Neutral for membership), and with the current offsets for the live label. High-RMS
+  windows skip the ring update. Offsets stay on this classifier and are installed on the shared
+  model around each predict so several headsets can share one load. Other releases keep a ring
+  buffer of the last ``calibration_windows`` valid
   windows (default 600 = 5 min at 2 Hz), recomputed at every window with the release's own math
   (gated p95 + cold-start prior for 2.6.0, mean / std otherwise). 2.9.0 / 2.10.0 do not use that
   buffer: each classifier keeps the release's causal neutral (``advance_to`` the window start,
@@ -275,11 +276,17 @@ class OnlineEmotionClassifier:
             self._fit_initial_neutral_power_auto()
         elif update_calibration:
             raw = self._predict_with_power_offsets(window, offsets=None)
-            if str(raw.label).upper() == "NEUTRAL":
+            if self._npa_counts_as_neutral(raw):
                 power = np.mean(np.asarray(window, dtype=np.float64) ** 2, axis=1)
                 self._npa_neutral_powers.append(power)
                 self._refresh_power_offsets_from_neutral_powers()
         return self._predict_with_power_offsets(window)
+
+    @staticmethod
+    def _npa_counts_as_neutral(result) -> bool:  # noqa: ANN001
+        """Offline Auto treats ANGER-LOW as Neutral for membership; mirror that online."""
+        emitted = (getattr(result, "emitted_label", None) or result.label or "").upper()
+        return emitted in ("NEUTRAL", "ANGER-LOW")
 
     def _fit_initial_neutral_power_auto(self) -> None:
         """Run recording Auto on the warm-up windows and seed the continuous Neutral-power ring."""
@@ -296,7 +303,7 @@ class OnlineEmotionClassifier:
             inner._power_offsets_uv2 = previous
         for warm in self._npa_windows:
             raw = self._predict_with_power_offsets(warm, offsets=None)
-            if str(raw.label).upper() == "NEUTRAL":
+            if self._npa_counts_as_neutral(raw):
                 self._npa_neutral_powers.append(np.mean(np.asarray(warm, dtype=np.float64) ** 2, axis=1))
         self._npa_windows.clear()
 

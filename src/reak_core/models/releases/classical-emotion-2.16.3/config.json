@@ -1,0 +1,88 @@
+{
+  "dataset_dir": "dataset",
+  "labels": [
+    "NEUTRAL",
+    "HAPPINESS",
+    "ANGER",
+    "DISGUST",
+    "FEAR",
+    "SURPRISE",
+    "SADNESS",
+    "CONTEMPT_LEFT",
+    "CONTEMPT_RIGHT"
+  ],
+  "classifier": "logistic_regression",
+  "scale_features": true,
+  "seed": 42,
+  "classifier_params": {
+    "C": 1.0,
+    "max_iter": 1000,
+    "solver": "lbfgs"
+  },
+  "split_strategy": "loso",
+  "feature_set": "extended_nm_a_rmsunit",
+  "amplitude_calibration": "none",
+  "suppress_fear": false,
+  "bandpass_hz": [
+    20.0,
+    110.0
+  ],
+  "notch_hz": 60.0,
+  "require_label_match": true,
+  "use_instruction_label": true,
+  "input_channels": [
+    "Supraorbital_L",
+    "Supraorbital_R",
+    "Zygomatic_L",
+    "Zygomatic_R",
+    "Temporal_EEG",
+    "Glabella",
+    "Temporal_R",
+    "Nasolabial"
+  ],
+  "drop_channels": [],
+  "sample_rate_hz": 250,
+  "window_samples": 500,
+  "architecture": "flat",
+  "apply_nlms": false,
+  "merge_contempt": true,
+  "exclude_subjects": [
+    "P004",
+    "P007",
+    "P008",
+    "P009",
+    "P013",
+    "P018"
+  ],
+  "rms_enable_policy": "emotion_q1_except_anger_contempt_use_neutral_q3",
+  "rms_enable_thresholds": {
+    "NEUTRAL": 0.0,
+    "HAPPINESS": 9.762410163879395,
+    "ANGER": 4.743484912527945,
+    "DISGUST": 8.700473070144653,
+    "FEAR": 9.205404281616211,
+    "SURPRISE": 7.987946033477783,
+    "SADNESS": 7.37066113948822,
+    "CONTEMPT": 4.743484912527945
+  },
+  "neutral_q3_mean_rms": 4.743484912527945,
+  "sample_policy": "same as 2.16.1 / 2.15.0 / 2.14.0 train floors",
+  "neutral_power_auto": {
+    "enabled": true,
+    "max_iters": 1,
+    "offset_mode": "any",
+    "algorithm_version": "rms_baseline_auto_v1",
+    "neutral_source": "predicted",
+    "ref_file": "eq_reference_neutral.json"
+  },
+  "base_version": "2.16.1",
+  "rms_enable_preset": "standard",
+  "rms_under_gate_labels": {
+    "ANGER": "ANGER-LOW"
+  },
+  "anger_enable_mean_rms": 4.743484912527945,
+  "neutral_q2_mean_rms": 3.5468935244832465,
+  "under_gate_labels": {
+    "ANGER": "ANGER-LOW"
+  }
+}

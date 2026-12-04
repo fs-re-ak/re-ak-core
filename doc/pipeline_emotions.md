@@ -4,7 +4,7 @@
 **Entry point:** `compute_emotions(session_root, model=None)`  
 **Primary output:** `results/Emotions.csv`
 
-Moment-to-moment emotion intensities from the 8-channel Hermes EXG recording. The default model is the alias `standard-latest`, which resolves to **classical-emotion 2.16.1**. `classical-emotion` remains the alias for 2.5.0. Selectable releases also include **2.5.0–2.15.0**. All are loaded from `reak_core.models.releases` after their manifest checksums match. Their README and INTEGRATION files still describe copying the release folder into another project; that text is part of the checksummed release and is not the install path.
+Moment-to-moment emotion intensities from the 8-channel Hermes EXG recording. The default model is the alias `standard-latest`, which resolves to **classical-emotion 2.16.3**. `classical-emotion` remains the alias for 2.5.0. Selectable releases also include **2.5.0–2.16.1**. All are loaded from `reak_core.models.releases` after their manifest checksums match. Their README and INTEGRATION files still describe copying the release folder into another project; that text is part of the checksummed release and is not the install path.
 
 ## Input and invalid samples
 
@@ -14,7 +14,7 @@ Preparation, in `reak_core.femg.signal`:
 
 1. Mark invalid samples.
 2. Interpolate them per channel, only so the filter does not spread gaps. A channel with no valid sample is left as it is.
-3. Apply the release filter to the whole recording, zero-phase. 2.6.0–2.16.1 declare a 60 Hz notch and a 20–110 Hz bandpass. 2.5.0 does not declare a band, so the fallback is 15–40 Hz and no notch.
+3. Apply the release filter to the whole recording, zero-phase. 2.6.0–2.16.3 declare a 60 Hz notch and a 20–110 Hz bandpass. 2.5.0 does not declare a band, so the fallback is 15–40 Hz and no notch.
 4. Put the invalid samples back to missing.
 5. Slide a 2.0 s window (500 samples) every 0.5 s (125 samples). **A window that contains any non-finite sample is null.** This replaces the 1.1 rule that nullified a window only when more than 10% of its samples were missing.
 
@@ -22,7 +22,8 @@ Preparation, in `reak_core.femg.signal`:
 
 | Release | Filter | `Emotions.csv` cells | Notes |
 |---|---|---|---|
-| classical-emotion 2.16.1 (default) | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Same classifier + RMS enable gate as 2.15.0, plus recording-level Neutral power Auto (`set_subject_context` once). Fear is emitted. Do not apply NLMS |
+| classical-emotion 2.16.3 (default) | 60 Hz notch, then 20–110 Hz | One-hot, except under-gate Anger (`ANGER-LOW`) → 0.5 Anger + 0.5 Neutral | Same as 2.16.1; under-gate Anger is logged as `ANGER-LOW` in `PredictedLabel` only. Fear is emitted. Do not apply NLMS |
+| classical-emotion 2.16.1 | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Same classifier + RMS enable gate as 2.15.0, plus recording-level Neutral power Auto (`set_subject_context` once). Fear is emitted. Do not apply NLMS |
 | classical-emotion 2.15.0 | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Same classifier as 2.14.0 with an RMS enable gate (non-NEUTRAL below emotion floors → NEUTRAL). Fear is emitted. Do not apply NLMS |
 | classical-emotion 2.14.0 | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Same RMS L2 unit vector as 2.13.0; ANGER ≥ Neutral Q2, other non-NEUTRAL ≥ Neutral Q3; MB001 included. Fear is emitted. Do not apply NLMS |
 | classical-emotion 2.13.0 | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Same as 2.12.0, with non-NEUTRAL training windows below Neutral Q3 mean RMS dropped. Fear is emitted. Do not apply NLMS |
@@ -37,7 +38,7 @@ Preparation, in `reak_core.femg.signal`:
 
 Columns, in order: `Neutral`, `Happiness`, `Anger`, `Surprise`, `Contempt`, `Disgust`, `Fear`, `Sadness`.
 
-High-RMS and low-confidence relabeling run on every wrapper (decision D8). Defaults are in each release manifest and can be overridden on `compute_emotions`. For 2.6.0–2.16.1 the high-RMS gate is on, at 200 µV, filling gaps of up to 6 windows, and low-confidence relabeling is off. 2.9.0 and 2.10.0 already turn a below-threshold emotion into NEUTRAL inside the release; the wrapper does not apply a second low-confidence pass. Low-confidence relabeling is on for 2.5.0 (threshold 0.3).
+High-RMS and low-confidence relabeling run on every wrapper (decision D8). Defaults are in each release manifest and can be overridden on `compute_emotions`. For 2.6.0–2.16.3 the high-RMS gate is on, at 200 µV, filling gaps of up to 6 windows, and low-confidence relabeling is off. 2.9.0 and 2.10.0 already turn a below-threshold emotion into NEUTRAL inside the release; the wrapper does not apply a second low-confidence pass. Low-confidence relabeling is on for 2.5.0 (threshold 0.3).
 
 ## Output timebase
 
