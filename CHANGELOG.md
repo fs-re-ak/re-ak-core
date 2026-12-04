@@ -11,11 +11,18 @@ listed under "Fixed" with the affected files.
 
 ## Unreleased
 
+### Added
+
+- classical-emotion **2.16.3** (same as 2.16.1 plus under-gate Anger → ``ANGER-LOW``). Outside the
+  release, the wrapper maps ``ANGER-LOW`` to **0.5 Anger / 0.5 Neutral** in `Emotions.csv` and live
+  intensities, keeps ``PredictedLabel=ANGER-LOW`` in `emotionClassifierInputs.csv`, and collapses
+  the public/live label to **Anger**. Online Neutral-power Auto treats ``ANGER-LOW`` as Neutral for
+  ring membership.
+
 ### Changed
 
-- Online Neutral power Auto (2.16.1): after the initial warm-up fit, keep updating per-headset
-  offsets from a ring of channel powers whose **no-EQ** label is Neutral (live labels still use
-  the EQ path). High-RMS windows skip the ring update so live Neutral chasing stays off.
+- Alias `standard-latest` (and `DEFAULT_MODEL`) now resolves to **classical-emotion 2.16.3**
+  (was 2.16.1). Exact release keys still select that release; `classical-emotion` remains 2.5.0.
 
 ## 1.7.0
 

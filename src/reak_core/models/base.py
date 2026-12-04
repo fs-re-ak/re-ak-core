@@ -59,13 +59,15 @@ class EmotionWindowResult:
     probabilities: dict[str, float]
     """Probabilities keyed by EMOTION_COLUMNS labels."""
     label: str
-    """Emitted label (title case, one of EMOTION_COLUMNS)."""
+    """Public stack label (title case, one of EMOTION_COLUMNS)."""
     confidence: float
-    """Probability of the emitted label."""
+    """Probability of the public label (or of Anger when ``emitted_label`` is ANGER-LOW)."""
     channel_rms: np.ndarray
     """Raw per-channel RMS of the filtered window (8 values, hardware order)."""
     model_features: np.ndarray
     """Feature vector passed to the classifier."""
+    emitted_label: str | None = None
+    """Raw release emission when it differs from ``label`` (e.g. ``ANGER-LOW`` for features)."""
 
 
 @dataclass(frozen=True)

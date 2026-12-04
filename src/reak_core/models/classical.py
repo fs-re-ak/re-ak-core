@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 RE-AK Technologies Inc.
 """
-Classical-emotion releases (2.5.0 through 2.16.1) as :class:`EmotionModel`.
+Classical-emotion releases (2.5.0 through 2.16.3) as :class:`EmotionModel`.
 
 Each release ships its own ``exg_emotion`` runtime, and its ``pipeline.joblib`` references that
 package by name. Loading a release therefore puts its folder first on ``sys.path`` and evicts any
@@ -11,9 +11,10 @@ release code that runs is the code the model was exported with.
 Per-subject calibration depends on the release: 2.5.0 / 2.6.0 need :meth:`set_subject_context`
 before the first :meth:`predict`; 2.8.0 needs it for the floor baseline; 2.9.0 and 2.10.0 need it
 for the session-neutral p20 (their live path is the release's causal update, driven by
-``reak_core.online``); 2.16.1 needs it for Neutral power Auto (recording-level offsets);
-2.7.0, 2.11.0–2.15.0 are calibration-free (2.15.0 adds an RMS enable gate only). Call :meth:`reset`
-between recordings.
+``reak_core.online``); 2.16.1 / 2.16.3 need it for Neutral power Auto (recording-level offsets);
+2.7.0, 2.11.0–2.15.0 are calibration-free (2.15.0 adds an RMS enable gate only). 2.16.3 may emit
+``ANGER-LOW``; the wrapper collapses that to public ``Anger`` and keeps the raw string on
+``emitted_label`` for feature files. Call :meth:`reset` between recordings.
 
 Author(s):
     RE-AK Technologies Inc., Fall 2026
@@ -31,6 +32,7 @@ from reak_core.models.base import EMOTION_COLUMNS, EmotionModel, EmotionWindowRe
 from reak_core.models.registry import Release
 
 _LABEL_MAP: dict[str, str] = {col.upper(): col for col in EMOTION_COLUMNS}
+_ANGER_LOW = "ANGER-LOW"
 _TEMPORAL_EEG_IDX = 4  # EAR_R carries the temporal EEG and is excluded from WL and MDF
 _EMG_CHANNELS = tuple(c for i, c in enumerate(CHANNEL_NAMES) if i != _TEMPORAL_EEG_IDX)
 
@@ -175,7 +177,7 @@ class ClassicalReleaseModel(EmotionModel):
     @property
     def amplitude_calibration(self) -> str:
         """``"gated_prior"`` (2.6.0), ``"floor_baseline"`` (2.8.0), ``"session_neutral_p20"`` (2.9.0 / 2.10.0),
-        ``"neutral_power_auto"`` (2.16.1), ``"none"`` (2.7.0 / 2.11.0–2.15.0), or ``"mean_std"``.
+        ``"neutral_power_auto"`` (2.16.1 / 2.16.3), ``"none"`` (2.7.0 / 2.11.0–2.15.0), or ``"mean_std"``.
         """
         config = self.release.config()
         npa = config.get("neutral_power_auto")
@@ -236,7 +238,14 @@ class ClassicalReleaseModel(EmotionModel):
     def predict(self, samples: np.ndarray) -> EmotionWindowResult:
         prediction = self._predictor.predict(samples)
         probabilities = {_LABEL_MAP.get(k, k.title()): float(v) for k, v in prediction.probabilities.items()}
-        label = _LABEL_MAP.get(prediction.label, prediction.label.title())
+        raw = str(prediction.label).upper()
+        emitted_label: str | None = None
+        if raw == _ANGER_LOW:
+            # Stack public label stays Anger; raw ANGER-LOW is kept for feature files only.
+            emitted_label = _ANGER_LOW
+            label = "Anger"
+        else:
+            label = _LABEL_MAP.get(prediction.label, prediction.label.title())
         channel_rms = np.sqrt(np.mean(np.asarray(samples, dtype=np.float64) ** 2, axis=1))
         try:
             if self._feature_fn is not None:
@@ -251,4 +260,5 @@ class ClassicalReleaseModel(EmotionModel):
             confidence=float(probabilities.get(label, 0.0)),
             channel_rms=channel_rms,
             model_features=features,
+            emitted_label=emitted_label,
         )

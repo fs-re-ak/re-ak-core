@@ -1,0 +1,8 @@
+{
+  "label": "ANGER-LOW",
+  "description": "Emitted when the classifier predicts Anger but mean channel-RMS is below the Anger enable floor. Not a trained class. Collapse to ANGER for 8-way accuracy; keep separate for amplitude segmentation.",
+  "maps_to_public": "ANGER",
+  "enable_preset": "standard",
+  "anger_enable_mean_rms": 4.743484912527945,
+  "low_confidence": true
+}
