@@ -98,6 +98,46 @@ class EmotionModel(ABC):
     def set_subject_context(self, windows: np.ndarray) -> None:  # noqa: B027 — optional hook
         """Calibrate per-subject statistics on all valid windows ``(n_windows, 8, 500)`` of a recording."""
 
+    def get_rms_enable_thresholds(self) -> dict[str, float]:
+        """Active per-emotion RMS enable floors (µV). Empty when the release has no gate API."""
+        return {}
+
+    def get_default_rms_enable_thresholds(self) -> dict[str, float]:
+        """Release-default enable floors. Empty when unsupported."""
+        return {}
+
+    def set_rms_enable_thresholds(
+        self,
+        thresholds: dict[str, float] | None = None,
+        *,
+        merge: bool = True,
+        **per_emotion: float,
+    ) -> dict[str, float]:
+        """Override per-emotion enable floors at runtime (2.16.4+)."""
+        raise AttributeError(f"{type(self).__name__} does not support RMS enable tuning")
+
+    def reset_rms_enable_thresholds(self) -> dict[str, float]:
+        """Restore enable floors to the values shipped with the release."""
+        raise AttributeError(f"{type(self).__name__} does not support RMS enable tuning")
+
+    def get_rms_under_gate_labels(self) -> dict[str, str]:
+        """Under-threshold rewrite map (e.g. ANGER → ANGER-LOW). Empty when unsupported."""
+        return {}
+
+    def set_rms_under_gate_labels(
+        self,
+        mapping: dict[str, str] | None = None,
+        *,
+        merge: bool = True,
+        **per_emotion: str,
+    ) -> dict[str, str]:
+        """Override under-gate emission labels at runtime (2.16.4+)."""
+        raise AttributeError(f"{type(self).__name__} does not support under-gate tuning")
+
+    def reset_rms_under_gate_labels(self) -> dict[str, str]:
+        """Restore under-gate rewrite map to the release default."""
+        raise AttributeError(f"{type(self).__name__} does not support under-gate tuning")
+
     @abstractmethod
     def predict(self, samples: np.ndarray) -> EmotionWindowResult:
         """Classify one filtered window of shape (8, 500)."""

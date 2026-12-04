@@ -1,0 +1,31 @@
+{
+  "protocol": "2.16.3 classifier + Neutral Auto + ANGER-LOW + runtime-tunable RMS enable gates",
+  "base_version": "2.16.3",
+  "classifier_base": "2.16.1",
+  "version": "2.16.4",
+  "neutral_power_auto": {
+    "enabled": true,
+    "max_iters": 1,
+    "offset_mode": "any",
+    "algorithm_version": "rms_baseline_auto_v1",
+    "neutral_source": "predicted",
+    "ref_file": "eq_reference_neutral.json"
+  },
+  "rms_enable_thresholds": {
+    "NEUTRAL": 0.0,
+    "HAPPINESS": 9.762410163879395,
+    "ANGER": 4.743484912527945,
+    "DISGUST": 8.700473070144653,
+    "FEAR": 9.205404281616211,
+    "SURPRISE": 7.987946033477783,
+    "SADNESS": 7.37066113948822,
+    "CONTEMPT": 4.743484912527945
+  },
+  "rms_enable_preset": "standard",
+  "rms_under_gate_labels": {
+    "ANGER": "ANGER-LOW"
+  },
+  "runtime_tunable_gates": true,
+  "suppress_fear": false,
+  "note": "Same weights/Auto/ANGER-LOW as 2.16.3; Predictor exposes get/set/reset_rms_enable_thresholds for per-emotion sensitivity."
+}
