@@ -4516,17 +4516,87 @@
   "sample_policy": "exclude_2.10_recordings + keep all ANGER+CONTEMPT+NEUTRAL; other non_neutral mean_rms >= neutral_Q3; +MB001",
   "neutral_q2_mean_rms": 3.5468935244832465,
   "neutral_q3_mean_rms": 4.743484912527945,
-  "protocol": "extended_nm_a_rmsunit",
+  "protocol": "2.17 classifier (keep Anger+Contempt) + 2.16.1 Neutral Auto + RMS enable gate (under \u2192 Neutral, tunable)",
+  "base_version": "2.16.1",
+  "classifier_base": "2.17.0",
   "version": "2.17.0",
-  "base_version": "2.14.0",
-  "exclude_subjects": [
-    "P004",
-    "P007",
-    "P008",
-    "P009",
-    "P013",
-    "P018"
-  ],
+  "neutral_power_auto": {
+    "enabled": true,
+    "max_iters": 1,
+    "offset_mode": "any",
+    "algorithm_version": "rms_baseline_auto_v1",
+    "neutral_source": "predicted",
+    "ref_file": "eq_reference_neutral.json"
+  },
+  "rms_enable_thresholds": {
+    "NEUTRAL": 0.0,
+    "HAPPINESS": 9.762410163879395,
+    "ANGER": 4.743484912527945,
+    "DISGUST": 8.700473070144653,
+    "FEAR": 9.205404281616211,
+    "SURPRISE": 7.987946033477783,
+    "SADNESS": 7.37066113948822,
+    "CONTEMPT": 4.743484912527945
+  },
+  "rms_enable_policy": "emotion_q1_except_anger_contempt_use_neutral_q3",
+  "rms_under_gate_labels": {},
+  "runtime_tunable_gates": true,
+  "train_counts": {
+    "n_label_match_after_disconnect": 2083,
+    "n_wideband_missing": 9,
+    "n_after_coverage_rail": 2029,
+    "exclude_subjects": [
+      "P004",
+      "P007",
+      "P008",
+      "P009",
+      "P013",
+      "P018"
+    ],
+    "neutral_q2_mean_rms": 3.5468935244832465,
+    "neutral_q3_mean_rms": 4.743484912527945,
+    "n_neutral_for_q": 214,
+    "n_neutral_kept": 265,
+    "n_dropped_anger_below_q2": 0,
+    "n_dropped_contempt_below_q3": 0,
+    "n_dropped_other_below_q3": 84,
+    "n_after_rms_floor": 1945,
+    "sample_policy": "keep all NEUTRAL+ANGER+CONTEMPT; other non-NEUTRAL mean_rms >= neutral_Q3",
+    "class_before_floor": {
+      "ANGER": 249,
+      "CONTEMPT": 405,
+      "DISGUST": 196,
+      "FEAR": 210,
+      "HAPPINESS": 207,
+      "NEUTRAL": 265,
+      "SADNESS": 240,
+      "SURPRISE": 257
+    },
+    "class_after_floor": {
+      "ANGER": 249,
+      "CONTEMPT": 405,
+      "DISGUST": 186,
+      "FEAR": 196,
+      "HAPPINESS": 203,
+      "NEUTRAL": 265,
+      "SADNESS": 200,
+      "SURPRISE": 241
+    },
+    "fs002_sessions": [
+      "HERMES_FS002_S02_20261118",
+      "HERMES_FS002_S03_20261118",
+      "HERMES_FS002_S04_20261118",
+      "HERMES_FS002_S05_20261118",
+      "HERMES_FS002_S06_20261118",
+      "HERMES_FS002_S07_20261118"
+    ],
+    "mb001_sessions": [
+      "HERMES_MB001_S01_20261125"
+    ],
+    "skipped_pids": [
+      "FS003_S01"
+    ]
+  },
   "summary": {
     "exclude_pids": [
       "P004",
@@ -4608,5 +4678,5 @@
     },
     "production_alias_unchanged": true
   },
-  "note": "rmsunit; keep all ANGER+CONTEMPT+NEUTRAL; other non-NEUTRAL >= Neutral Q3; same recording exclusions as 2.14; +MB001. FEAR kept."
+  "note": "New weights keep all Anger+Contempt at train; other non-NEUTRAL \u2265 Neutral Q3. Runtime = 2.16.1 Auto + enable floors; below floor \u2192 Neutral; set_rms_enable_thresholds for field tuning."
 }

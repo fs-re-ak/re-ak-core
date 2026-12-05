@@ -39,12 +39,12 @@
     "implementation": "exg_emotion.models.classical_v1:ClassicalEmotionModel"
   },
   "training": {
-    "dataset_version": "hermes-2.17.0-keep-anger-contempt",
-    "experiment_id": "exp-0056",
+    "dataset_version": "hermes-2.17.0-auto-gates",
+    "experiment_id": "exp-0057",
     "git_commit": "0473d718",
     "model_family": "classical_v1"
   },
-  "released_at": "2026-12-05T02:08:18.145252+00:00",
+  "released_at": "2026-12-05T02:40:11.616249+00:00",
   "sklearn_version": "1.6.1",
   "reak_core": {
     "postprocessing": {
@@ -60,7 +60,8 @@
       }
     },
     "checksums": {
-      "config.json": "ffa0bb0ac7bfd19fa28a812c93f34b8f64e520d68fd3b2939cabb94a85b8376a",
+      "config.json": "49c57cb68f1879b2cbd51ab298be540c6d1da293d49bfd9532ee65b618601c47",
+      "eq_reference_neutral.json": "97759949c5e2071740ae004839bb7de4a0d2b167d187cf3f856ad0428f34415c",
       "exg_emotion/__init__.py": "bb0a72c8cc88380f65946c3069b9886932c50b2764bd1bfe09f32a4f6322e8d1",
       "exg_emotion/core/__init__.py": "b840bf855fa27395a9ba785fc7fb000b6d3cb726e5a2f51a45df3cc42ca02150",
       "exg_emotion/core/exceptions.py": "1427583e3c2ec186053e7dad3be8c75ecfe1b55171eabbfea2864ed1cb3c1e09",
@@ -79,12 +80,13 @@
       "exg_emotion/runtime/loader.py": "659079004a5b992a1296b603f8b7816221132ca5003bd9d9d20746d018d01b08",
       "exg_emotion/runtime/predictor.py": "a02b9f0b803b9255fbb33df8e031a6cf93183d4504fad66b6bbfd436ff2038da",
       "exg_emotion/runtime/registry.py": "43962036015a57d56541317821a668346c02132faa513b89420f46bd7da0e0f7",
-      "INTEGRATION.md": "c2a7d7331c723931eb32a7a9dfb1c65300138c7d08ea885e83218ee759e2a7e0",
+      "INTEGRATION.md": "22509330640405040aa47dc936b15fd9fc91170f4e93eaea5d54dd4a50eb95a0",
       "labels.json": "e9201bd373ce51f105f1a9e64c7e121bda8f356dfa696b006863cdbca395bd78",
-      "metrics.json": "b2e0e204676c6b26d32bcbf1fbea26ffb76e0c55d77df2966c461d584a8aeaee",
+      "metrics.json": "c19f454c9797d6f40c89b0ff0640f5212463c41675c3863e9fdf4f3a15d29c58",
       "pipeline.joblib": "4f45e68ea01572798e0bb89c424dfb3115f943a91aa2433f3fdc9a8bea3b9871",
-      "README.md": "c2a7d7331c723931eb32a7a9dfb1c65300138c7d08ea885e83218ee759e2a7e0",
+      "README.md": "22509330640405040aa47dc936b15fd9fc91170f4e93eaea5d54dd4a50eb95a0",
       "requirements.txt": "e759ba8c113e5dbbca09d1324f7fcaec96496bed6684ad5e288a966d1be6d1ff",
+      "rms_enable_thresholds.json": "39f27f68799df134e2ce0780f4aeaf714dfa18f592232ffe91c54a6a74caf20c",
       "train_counts.json": "8f47351dd7ba4488b78b32af01bc2f95b0bb759e7749c80b95ec3d56fd9bae4b"
     }
   }

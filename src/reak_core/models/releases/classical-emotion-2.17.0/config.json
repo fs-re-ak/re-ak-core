@@ -54,8 +54,30 @@
     "P013",
     "P018"
   ],
-  "neutral_q2_mean_rms": 3.5468935244832465,
+  "rms_enable_policy": "emotion_q1_except_anger_contempt_use_neutral_q3",
+  "rms_enable_thresholds": {
+    "NEUTRAL": 0.0,
+    "HAPPINESS": 9.762410163879395,
+    "ANGER": 4.743484912527945,
+    "DISGUST": 8.700473070144653,
+    "FEAR": 9.205404281616211,
+    "SURPRISE": 7.987946033477783,
+    "SADNESS": 7.37066113948822,
+    "CONTEMPT": 4.743484912527945
+  },
   "neutral_q3_mean_rms": 4.743484912527945,
+  "base_version": "2.16.1",
+  "classifier_base": "2.17.0",
+  "neutral_power_auto": {
+    "enabled": true,
+    "max_iters": 1,
+    "offset_mode": "any",
+    "algorithm_version": "rms_baseline_auto_v1",
+    "neutral_source": "predicted",
+    "ref_file": "eq_reference_neutral.json"
+  },
+  "rms_under_gate_labels": {},
+  "runtime_tunable_gates": true,
   "sample_policy": "keep all NEUTRAL+ANGER+CONTEMPT; other non_neutral mean_rms >= neutral_Q3",
-  "base_version": "2.14.0"
+  "neutral_q2_mean_rms": 3.5468935244832465
 }

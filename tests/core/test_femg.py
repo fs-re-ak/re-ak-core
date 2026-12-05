@@ -28,8 +28,8 @@ from reak_core.models import (
 
 
 def test_default_model_and_aliases():
-    assert resolve_key(None) == DEFAULT_MODEL == "classical-emotion-2.16.4"
-    assert resolve_key("standard-latest") == "classical-emotion-2.16.4"
+    assert resolve_key(None) == DEFAULT_MODEL == "classical-emotion-2.17.0"
+    assert resolve_key("standard-latest") == "classical-emotion-2.17.0"
     assert resolve_key("classical-emotion") == "classical-emotion-2.5.0"
     assert {
         "classical-emotion-2.5.0",
@@ -198,11 +198,12 @@ def test_release_preprocessing_and_postprocessing():
     assert m215.amplitude_calibration == "none"
     assert m216.amplitude_calibration == m2163.amplitude_calibration == "neutral_power_auto"
     assert m2164.amplitude_calibration == "neutral_power_auto"
-    assert m217.amplitude_calibration == "none"
+    assert m217.amplitude_calibration == "neutral_power_auto"
     assert m2164.get_rms_enable_thresholds()
     assert m2163.get_rms_enable_thresholds() == {}
-    assert m217.get_default_rms_enable_thresholds() == {}
-    assert m217.get_rms_enable_thresholds() == {}
+    assert m217.get_default_rms_enable_thresholds()
+    assert m217.get_rms_enable_thresholds()["ANGER"] == m217.get_default_rms_enable_thresholds()["ANGER"]
+    assert m217.get_rms_under_gate_labels() == {}
 
 
 def test_interpolation_only_bridges_channels_with_valid_samples():
@@ -232,7 +233,7 @@ def _run(session_copy, case, model, **kwargs):
 
 def test_outputs_and_schema(session_copy):
     root, run = _run(session_copy, "baseline", None)
-    assert run.model == "classical-emotion-2.16.4" and run.windows == 297 and run.null_windows == 0
+    assert run.model == "classical-emotion-2.17.0" and run.windows == 297 and run.null_windows == 0
     emotions = pd.read_csv(os.path.join(root, "results", "Emotions.csv"), na_values=["NULL"])
     assert list(emotions.columns) == ["Timestamp"] + EMOTION_COLUMNS
     # one-hot (or 0.5/0.5 for ANGER-LOW) per window; rows still sum to 1
@@ -248,9 +249,9 @@ def test_outputs_and_schema(session_copy):
     assert list(rms.columns) == ["Timestamp"] + list(OUTPUT_RMS_COLUMNS) and len(rms) == 297
     with open(os.path.join(root, "results", "emotion_model.json"), encoding="utf-8") as fh:
         assert json.load(fh) == {
-            "model": "classical-emotion-2.16.4",
+            "model": "classical-emotion-2.17.0",
             "model_name": "classical-emotion",
-            "model_version": "2.16.4",
+            "model_version": "2.17.0",
             "feature_set": "extended_nm_a_rmsunit",
             "kind": "classical",
         }
@@ -311,12 +312,13 @@ def test_feature_set_signature_tracks_extraction_not_name():
     assert sig["2.16.1"] != sig["2.15.0"]  # Neutral-power Auto changes extraction + model code
     assert sig["2.16.3"] != sig["2.16.1"]  # ANGER-LOW under-gate changes model / gate code
     assert sig["2.16.4"] != sig["2.16.3"]  # runtime gate API changes model / predictor code
-    assert sig["2.17.0"] != sig["2.16.4"]  # retrained package / no Auto / no enable-floor sidecar
+    assert sig["2.17.0"] == sig["2.16.4"]  # same feature code; classifier weights / under-gate differ
     assert feature_set_descriptor(load_model("classical-emotion-2.14.0"))["signature"] == sig["2.14.0"]
 
 
-def test_rms_enable_thresholds_tunable_on_2164():
-    model = load_model("classical-emotion-2.16.4")
+@pytest.mark.parametrize("key", ["classical-emotion-2.16.4", "classical-emotion-2.17.0"])
+def test_rms_enable_thresholds_tunable(key):
+    model = load_model(key)
     defaults = model.get_default_rms_enable_thresholds()
     assert "ANGER" in defaults and defaults["ANGER"] > 0
     current = model.get_rms_enable_thresholds()
