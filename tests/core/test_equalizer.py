@@ -64,6 +64,8 @@ def test_spec_only_for_models_scored_from_stored_features():
         "classical-emotion-2.16.4",
     ):
         assert scoring_spec(load_model(key)) is None
+    # 2.17.0 is calibration-free with no enable gate / Auto, so it gets a scoring_spec like 2.11–2.14.
+    assert scoring_spec(load_model("classical-emotion-2.17.0")) is not None
 
 
 def test_spec_describes_the_release(model, spec):

@@ -17,10 +17,10 @@ apply and revert an equalization without Python. :func:`apply_channel_eq` and :f
 reference implementation of that spec; the C# implementation is pinned to them by a parity fixture.
 
 Only ``extended_nm_a_rmsunit`` without an RMS enable gate or Neutral-power Auto (2.11.0 through
-2.14.0) is supported: its 19 features are the RMS unit vector, the mean RMS, the zygomatic
-asymmetry and NM-A ratio (functions of the RMS), and the median frequencies and antagonist
-envelope correlation (invariant to a positive scale). 2.15.0 / 2.16.x stay out until those
-runtime steps are fields of the scoring spec.
+2.14.0, and 2.17.0) is supported: its 19 features are the RMS unit vector, the mean RMS, the
+zygomatic asymmetry and NM-A ratio (functions of the RMS), and the median frequencies and
+antagonist envelope correlation (invariant to a positive scale). 2.15.0 / 2.16.x stay out until
+those runtime steps are fields of the scoring spec.
 
 Author(s):
     RE-AK Technologies Inc., Fall 2026

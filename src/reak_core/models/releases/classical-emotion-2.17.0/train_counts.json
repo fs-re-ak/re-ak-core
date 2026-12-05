@@ -1,0 +1,56 @@
+{
+  "n_label_match_after_disconnect": 2083,
+  "n_wideband_missing": 9,
+  "n_after_coverage_rail": 2029,
+  "exclude_subjects": [
+    "P004",
+    "P007",
+    "P008",
+    "P009",
+    "P013",
+    "P018"
+  ],
+  "neutral_q2_mean_rms": 3.5468935244832465,
+  "neutral_q3_mean_rms": 4.743484912527945,
+  "n_neutral_for_q": 214,
+  "n_neutral_kept": 265,
+  "n_dropped_anger_below_q2": 0,
+  "n_dropped_contempt_below_q3": 0,
+  "n_dropped_other_below_q3": 84,
+  "n_after_rms_floor": 1945,
+  "sample_policy": "keep all NEUTRAL+ANGER+CONTEMPT; other non-NEUTRAL mean_rms >= neutral_Q3",
+  "class_before_floor": {
+    "ANGER": 249,
+    "CONTEMPT": 405,
+    "DISGUST": 196,
+    "FEAR": 210,
+    "HAPPINESS": 207,
+    "NEUTRAL": 265,
+    "SADNESS": 240,
+    "SURPRISE": 257
+  },
+  "class_after_floor": {
+    "ANGER": 249,
+    "CONTEMPT": 405,
+    "DISGUST": 186,
+    "FEAR": 196,
+    "HAPPINESS": 203,
+    "NEUTRAL": 265,
+    "SADNESS": 200,
+    "SURPRISE": 241
+  },
+  "fs002_sessions": [
+    "HERMES_FS002_S02_20261118",
+    "HERMES_FS002_S03_20261118",
+    "HERMES_FS002_S04_20261118",
+    "HERMES_FS002_S05_20261118",
+    "HERMES_FS002_S06_20261118",
+    "HERMES_FS002_S07_20261118"
+  ],
+  "mb001_sessions": [
+    "HERMES_MB001_S01_20261125"
+  ],
+  "skipped_pids": [
+    "FS003_S01"
+  ]
+}
