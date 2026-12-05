@@ -30,7 +30,7 @@ from reak_core.models.base import EmotionModel, PostprocessSpec, PreprocessSpec
 logger = logging.getLogger(__name__)
 
 RELEASES_DIR = Path(__file__).parent / "releases"
-DEFAULT_MODEL = "classical-emotion-2.16.4"
+DEFAULT_MODEL = "classical-emotion-2.17.0"
 ALIASES: dict[str, str] = {
     "standard-latest": DEFAULT_MODEL,
     "classical-emotion": "classical-emotion-2.5.0",
