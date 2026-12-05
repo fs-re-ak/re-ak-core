@@ -4,7 +4,7 @@
 **Entry point:** `compute_emotions(session_root, model=None)`  
 **Primary output:** `results/Emotions.csv`
 
-Moment-to-moment emotion intensities from the 8-channel Hermes EXG recording. The default model is the alias `standard-latest`, which resolves to **classical-emotion 2.16.4**. `classical-emotion` remains the alias for 2.5.0. Selectable releases also include **2.5.0–2.16.3**. All are loaded from `reak_core.models.releases` after their manifest checksums match. Their README and INTEGRATION files still describe copying the release folder into another project; that text is part of the checksummed release and is not the install path.
+Moment-to-moment emotion intensities from the 8-channel Hermes EXG recording. The default model is the alias `standard-latest`, which resolves to **classical-emotion 2.16.4**. `classical-emotion` remains the alias for 2.5.0. Selectable releases also include **2.5.0–2.16.3** and **2.17.0**. All are loaded from `reak_core.models.releases` after their manifest checksums match. Their README and INTEGRATION files still describe copying the release folder into another project; that text is part of the checksummed release and is not the install path.
 
 ## Input and invalid samples
 
@@ -23,6 +23,7 @@ Preparation, in `reak_core.femg.signal`:
 | Release | Filter | `Emotions.csv` cells | Notes |
 |---|---|---|---|
 | classical-emotion 2.16.4 (default) | 60 Hz notch, then 20–110 Hz | One-hot, except under-gate Anger (`ANGER-LOW`) → 0.5 Anger + 0.5 Neutral | Same as 2.16.3; per-emotion RMS enable floors are tunable at runtime (`set_rms_enable_thresholds`). Fear is emitted. Do not apply NLMS |
+| classical-emotion 2.17.0 | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Retrained keep-all Anger+Contempt; calibration-free (`none`); no RMS enable floors / Auto / `ANGER-LOW`. Fear is emitted. Do not apply NLMS |
 | classical-emotion 2.16.3 | 60 Hz notch, then 20–110 Hz | One-hot, except under-gate Anger (`ANGER-LOW`) → 0.5 Anger + 0.5 Neutral | Same as 2.16.1; under-gate Anger is logged as `ANGER-LOW` in `PredictedLabel` only. Fear is emitted. Do not apply NLMS |
 | classical-emotion 2.16.1 | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Same classifier + RMS enable gate as 2.15.0, plus recording-level Neutral power Auto (`set_subject_context` once). Fear is emitted. Do not apply NLMS |
 | classical-emotion 2.15.0 | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Same classifier as 2.14.0 with an RMS enable gate (non-NEUTRAL below emotion floors → NEUTRAL). Fear is emitted. Do not apply NLMS |

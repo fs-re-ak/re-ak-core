@@ -20,6 +20,9 @@ listed under "Fixed" with the affected files.
 - classical-emotion **2.16.4** (same as 2.16.3) with **runtime-tunable** per-emotion RMS enable
   floors on `EmotionModel` / `ClassicalReleaseModel` (`get/set/reset_rms_enable_thresholds`, plus
   under-gate label getters/setters). Defaults match 2.16.3; `ANGER-LOW` mapping unchanged.
+- classical-emotion **2.17.0** (19-D `extended_nm_a_rmsunit`, `amplitude_calibration: none`):
+  retrained with keep-all Anger+Contempt (other non-Neutral ≥ Neutral Q3). No Neutral Power Auto,
+  no shipped RMS enable floors / `ANGER-LOW`. Selectable only; alias stays 2.16.4.
 
 ### Changed
 

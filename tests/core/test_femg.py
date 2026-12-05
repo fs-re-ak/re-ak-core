@@ -46,6 +46,7 @@ def test_default_model_and_aliases():
         "classical-emotion-2.16.1",
         "classical-emotion-2.16.3",
         "classical-emotion-2.16.4",
+        "classical-emotion-2.17.0",
     } <= set(available_models())
 
 
@@ -66,6 +67,7 @@ def test_default_model_and_aliases():
         "classical-emotion-2.16.1",
         "classical-emotion-2.16.3",
         "classical-emotion-2.16.4",
+        "classical-emotion-2.17.0",
     ],
 )
 def test_releases_verify_and_declare_sklearn(key):
@@ -98,6 +100,7 @@ def test_release_preprocessing_and_postprocessing():
     m216 = load_model("classical-emotion-2.16.1")
     m2163 = load_model("classical-emotion-2.16.3")
     m2164 = load_model("classical-emotion-2.16.4")
+    m217 = load_model("classical-emotion-2.17.0")
     assert (m25.preprocess.bandpass_low, m25.preprocess.bandpass_high, m25.preprocess.notch_hz) == (15.0, 40.0, None)
     assert (m26.preprocess.bandpass_low, m26.preprocess.bandpass_high, m26.preprocess.notch_hz) == (20.0, 110.0, 60.0)
     assert (m27.preprocess.bandpass_low, m27.preprocess.bandpass_high, m27.preprocess.notch_hz) == (20.0, 110.0, 60.0)
@@ -148,6 +151,11 @@ def test_release_preprocessing_and_postprocessing():
         110.0,
         60.0,
     )
+    assert (m217.preprocess.bandpass_low, m217.preprocess.bandpass_high, m217.preprocess.notch_hz) == (
+        20.0,
+        110.0,
+        60.0,
+    )
     assert not m25.postprocess.one_hot and m25.postprocess.low_confidence_enabled
     assert m26.postprocess.one_hot and not m26.postprocess.low_confidence_enabled
     assert m27.postprocess.one_hot and not m27.postprocess.low_confidence_enabled
@@ -162,6 +170,7 @@ def test_release_preprocessing_and_postprocessing():
     assert m216.postprocess.one_hot and not m216.postprocess.low_confidence_enabled
     assert m2163.postprocess.one_hot and not m2163.postprocess.low_confidence_enabled
     assert m2164.postprocess.one_hot and not m2164.postprocess.low_confidence_enabled
+    assert m217.postprocess.one_hot and not m217.postprocess.low_confidence_enabled
     assert m25.postprocess.high_rms_threshold_uv == m26.postprocess.high_rms_threshold_uv == 200.0
     assert m27.postprocess.high_rms_threshold_uv == m28.postprocess.high_rms_threshold_uv == 200.0
     assert m29.postprocess.high_rms_threshold_uv == m210.postprocess.high_rms_threshold_uv == 200.0
@@ -169,6 +178,7 @@ def test_release_preprocessing_and_postprocessing():
     assert m213.postprocess.high_rms_threshold_uv == m214.postprocess.high_rms_threshold_uv == 200.0
     assert m215.postprocess.high_rms_threshold_uv == m216.postprocess.high_rms_threshold_uv == 200.0
     assert m2163.postprocess.high_rms_threshold_uv == m2164.postprocess.high_rms_threshold_uv == 200.0
+    assert m217.postprocess.high_rms_threshold_uv == 200.0
     assert m27.info.feature_set == "extended_nm_a_rmsunit" and len(m27.feature_columns) == 19
     assert m28.info.feature_set == "extended_nm_a_floor" and len(m28.feature_columns) == 27
     assert m29.info.feature_set == "session_neutral_log_rms" and len(m29.feature_columns) == 25
@@ -181,14 +191,18 @@ def test_release_preprocessing_and_postprocessing():
     assert m216.info.feature_set == "extended_nm_a_rmsunit" and len(m216.feature_columns) == 19
     assert m2163.info.feature_set == "extended_nm_a_rmsunit" and len(m2163.feature_columns) == 19
     assert m2164.info.feature_set == "extended_nm_a_rmsunit" and len(m2164.feature_columns) == 19
+    assert m217.info.feature_set == "extended_nm_a_rmsunit" and len(m217.feature_columns) == 19
     assert m29.amplitude_calibration == m210.amplitude_calibration == "session_neutral_p20"
     assert m211.amplitude_calibration == m212.amplitude_calibration == "none"
     assert m213.amplitude_calibration == m214.amplitude_calibration == "none"
     assert m215.amplitude_calibration == "none"
     assert m216.amplitude_calibration == m2163.amplitude_calibration == "neutral_power_auto"
     assert m2164.amplitude_calibration == "neutral_power_auto"
+    assert m217.amplitude_calibration == "none"
     assert m2164.get_rms_enable_thresholds()
     assert m2163.get_rms_enable_thresholds() == {}
+    assert m217.get_default_rms_enable_thresholds() == {}
+    assert m217.get_rms_enable_thresholds() == {}
 
 
 def test_interpolation_only_bridges_channels_with_valid_samples():
@@ -283,6 +297,7 @@ _RELEASES = (
     "2.16.1",
     "2.16.3",
     "2.16.4",
+    "2.17.0",
 )
 
 
@@ -296,6 +311,7 @@ def test_feature_set_signature_tracks_extraction_not_name():
     assert sig["2.16.1"] != sig["2.15.0"]  # Neutral-power Auto changes extraction + model code
     assert sig["2.16.3"] != sig["2.16.1"]  # ANGER-LOW under-gate changes model / gate code
     assert sig["2.16.4"] != sig["2.16.3"]  # runtime gate API changes model / predictor code
+    assert sig["2.17.0"] != sig["2.16.4"]  # retrained package / no Auto / no enable-floor sidecar
     assert feature_set_descriptor(load_model("classical-emotion-2.14.0"))["signature"] == sig["2.14.0"]
 
 
@@ -347,6 +363,7 @@ def test_anger_low_maps_to_half_anger_half_neutral():
         ("classical-emotion-2.16.1", "extended_nm_a_rmsunit", 19, True),
         ("classical-emotion-2.16.3", "extended_nm_a_rmsunit", 19, True),
         ("classical-emotion-2.16.4", "extended_nm_a_rmsunit", 19, True),
+        ("classical-emotion-2.17.0", "extended_nm_a_rmsunit", 19, True),
     ],
 )
 def test_outputs_and_schema_for_selectable_releases(session_copy, key, feature_set, n_features, emits_fear):
