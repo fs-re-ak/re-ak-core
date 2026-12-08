@@ -23,11 +23,16 @@ listed under "Fixed" with the affected files.
 - classical-emotion **2.17.0**: retrained keep-all Anger+Contempt classifier with **2.16.1
   runtime** (Neutral Power Auto + RMS enable floors). Floors are **runtime-tunable**; under-gate
   rewrite is **Neutral** (not `ANGER-LOW`). Corrected package replaces the earlier incomplete drop.
+- classical-emotion **2.17.1**: same 2.16.1 runtime as 2.17.0, with a classifier trained like 2.17.0
+  plus FS004 `ANGER_LOW` windows labeled **ANGER**. Floors stay **runtime-tunable**; under-gate
+  rewrite stays **Neutral**.
 
 ### Changed
 
-- Alias `standard-latest` (and `DEFAULT_MODEL`) now resolves to **classical-emotion 2.17.0**
-  (was 2.16.4). Exact release keys still select that release; `classical-emotion` remains 2.5.0.
+- Alias `standard-latest` (and `DEFAULT_MODEL`) now resolves to **classical-emotion 2.17.1**
+  (was 2.17.0). Exact release keys still select that release; `classical-emotion` remains 2.5.0.
+- Alias `standard-latest` (and `DEFAULT_MODEL`) previously resolved to **classical-emotion 2.17.0**
+  (was 2.16.4).
 
 ## 1.7.0
 
