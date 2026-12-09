@@ -31,6 +31,10 @@ def test_default_model_and_aliases():
     assert resolve_key(None) == DEFAULT_MODEL == "classical-emotion-2.17.1"
     assert resolve_key("standard-latest") == "classical-emotion-2.17.1"
     assert resolve_key("classical-emotion") == "classical-emotion-2.5.0"
+    short = load_model("classical-emotion-2.17.1", variant="short")
+    assert short.variant == "short" and short.window_samples == 250 and short.step_samples == 125
+    normal = load_model("classical-emotion-2.17.1")
+    assert getattr(normal, "variant", "normal") == "normal" and normal.window_samples == 500
     assert {
         "classical-emotion-2.5.0",
         "classical-emotion-2.6.0",
@@ -261,14 +265,27 @@ def test_outputs_and_schema(session_copy):
     rms = pd.read_csv(os.path.join(root, "features", "emotions", "rmsSignals.csv"))
     assert list(rms.columns) == ["Timestamp"] + list(OUTPUT_RMS_COLUMNS) and len(rms) == 297
     with open(os.path.join(root, "results", "emotion_model.json"), encoding="utf-8") as fh:
-        assert json.load(fh) == {
-            "model": "classical-emotion-2.17.1",
-            "model_name": "classical-emotion",
-            "model_version": "2.17.1",
-            "feature_set": "extended_nm_a_rmsunit",
-            "kind": "classical",
-        }
+        sidecar = json.load(fh)
+    assert sidecar == {
+        "model": "classical-emotion-2.17.1",
+        "model_name": "classical-emotion",
+        "model_version": "2.17.1",
+        "feature_set": "extended_nm_a_rmsunit",
+        "kind": "classical",
+        "short_variant": True,
+        "short_feature_dir": "features/emotions_short",
+    }
     assert not os.path.exists(os.path.join(root, "features", "emotions", "model_info.json"))
+    short_emo = pd.read_csv(os.path.join(root, "features", "emotions_short", "Emotions.csv"), na_values=["NULL"])
+    assert list(short_emo.columns) == ["Timestamp"] + EMOTION_COLUMNS
+    np.testing.assert_allclose(short_emo[EMOTION_COLUMNS].dropna().sum(axis=1), 1.0, atol=1e-9)
+    short_inputs = pd.read_csv(os.path.join(root, "features", "emotions_short", "emotionClassifierInputs.csv"))
+    assert len(short_inputs.columns[1:20]) == 19
+    with open(os.path.join(root, "features", "emotions_short", "feature_set.json"), encoding="utf-8") as fh:
+        short_fs = json.load(fh)
+    assert short_fs["window_ms"] == 1000 and short_fs["hop_ms"] == 500
+    assert short_fs["producer"]["variant"] == "short"
+    assert run.short_windows > 0 and run.short_null_windows == 0
 
 
 def test_existing_outputs_are_kept_unless_forced(session_copy):
@@ -327,7 +344,9 @@ def test_feature_set_signature_tracks_extraction_not_name():
     assert sig["2.16.3"] != sig["2.16.1"]  # ANGER-LOW under-gate changes model / gate code
     assert sig["2.16.4"] != sig["2.16.3"]  # runtime gate API changes model / predictor code
     assert sig["2.17.0"] == sig["2.16.4"]  # same feature code; classifier weights / under-gate differ
-    assert sig["2.17.1"] == sig["2.17.0"]  # same feature code; classifier weights differ
+    short_fs = feature_set_descriptor(load_model("classical-emotion-2.17.1", variant="short"))
+    assert short_fs["window_ms"] == 1000 and short_fs["hop_ms"] == 500
+    assert short_fs["signature"] != sig["2.17.1"]  # 1 s form is a different extraction geometry
     assert feature_set_descriptor(load_model("classical-emotion-2.14.0"))["signature"] == sig["2.14.0"]
 
 

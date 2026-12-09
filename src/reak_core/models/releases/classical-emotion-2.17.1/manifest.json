@@ -39,12 +39,24 @@
     "implementation": "exg_emotion.models.classical_v1:ClassicalEmotionModel"
   },
   "training": {
-    "dataset_version": "hermes-2.17.1-anger-low",
-    "experiment_id": "exp-0058",
+    "dataset_version": "hermes-2.17.1-dual",
+    "experiment_id": "exp-0059",
     "git_commit": "02122a2c",
     "model_family": "classical_v1"
   },
-  "released_at": "2026-12-08T20:51:59.561625+00:00",
+  "released_at": "2026-12-09T03:09:14.461347+00:00",
+  "variants": {
+    "normal": {
+      "pipeline": "pipeline.joblib",
+      "window_samples": 500,
+      "window_seconds": 2.0
+    },
+    "short": {
+      "pipeline": "pipeline_short.joblib",
+      "window_samples": 250,
+      "window_seconds": 1.0
+    }
+  },
   "sklearn_version": "1.6.1",
   "reak_core": {
     "postprocessing": {
@@ -60,9 +72,9 @@
       }
     },
     "checksums": {
-      "INTEGRATION.md": "6ac3d653cd786bcec1870a266dd3f4990f2a2c9478d41c0bd9255b70e6382b25",
-      "README.md": "6ac3d653cd786bcec1870a266dd3f4990f2a2c9478d41c0bd9255b70e6382b25",
-      "config.json": "6da7c6f9b413d631f7d36c16c1db2c11149cfa63fd8412fc3de0d0b7e279c429",
+      "INTEGRATION.md": "bae8737020587cf372e9f77286ebb0677efceb67426575594925220edd64b8fd",
+      "README.md": "bae8737020587cf372e9f77286ebb0677efceb67426575594925220edd64b8fd",
+      "config.json": "5bbba7643ef12c9da1262905fb3cde9a8e7733a1d5f3822d661e84d3c83d0bd4",
       "eq_reference_neutral.json": "97759949c5e2071740ae004839bb7de4a0d2b167d187cf3f856ad0428f34415c",
       "exg_emotion/__init__.py": "bb0a72c8cc88380f65946c3069b9886932c50b2764bd1bfe09f32a4f6322e8d1",
       "exg_emotion/core/__init__.py": "b840bf855fa27395a9ba785fc7fb000b6d3cb726e5a2f51a45df3cc42ca02150",
@@ -75,19 +87,22 @@
       "exg_emotion/models/classical_v1/features.py": "54eac316292c61b5d7e71544e1f24d8ace87c7bf89c739796b5ec99ccaa93dca",
       "exg_emotion/models/classical_v1/floor_baseline.py": "03b1a4e2c293f595e050ae718a6e5719cb534d704e39cc16bf0a709d0499342a",
       "exg_emotion/models/classical_v1/gated_prior.py": "019b61498fc99638f98c7df3e2677b47df6d6089661447f0b23b388a86b13fc7",
-      "exg_emotion/models/classical_v1/model.py": "f029e3ae3a0dcd60ea6ca4e7b4f7c13f8479c5c1cd69b44f95d72fc139ff6656",
+      "exg_emotion/models/classical_v1/model.py": "c613fd552ac19b3b972ca0e3a937a6ef5c39e612ad3b4c5467b26e6add11712e",
       "exg_emotion/models/classical_v1/neutral_power_auto.py": "ba880ff805820cf8bc22d5e399dd5ea55ce3c286d06960993c443c4662d05389",
       "exg_emotion/models/classical_v1/rms_enable_gate.py": "049cd87e513a4e0192df6c54988fcb5b6b166f693dee6e15f6d6ebbd4a06bfd6",
       "exg_emotion/runtime/__init__.py": "e54ae692ae8ec915b10484b925051fe00c44f96458ca212a5d0bcb0c13e920e2",
-      "exg_emotion/runtime/loader.py": "659079004a5b992a1296b603f8b7816221132ca5003bd9d9d20746d018d01b08",
-      "exg_emotion/runtime/predictor.py": "a02b9f0b803b9255fbb33df8e031a6cf93183d4504fad66b6bbfd436ff2038da",
+      "exg_emotion/runtime/loader.py": "1ed976c8c4e658b88a8e06b1662e4ab59762218b9322f2ec29e7a59df6895a40",
+      "exg_emotion/runtime/predictor.py": "e8e89b5c0ecf80edad2a120a244c6ab311a8a7794ab856517e2d4eb45a0bd1a2",
       "exg_emotion/runtime/registry.py": "43962036015a57d56541317821a668346c02132faa513b89420f46bd7da0e0f7",
       "labels.json": "e9201bd373ce51f105f1a9e64c7e121bda8f356dfa696b006863cdbca395bd78",
-      "metrics.json": "7cef8ae8db274a6714ed7139950a3fefa11afc31b8ae2df06af09f30cd900dca",
+      "metrics.json": "5163597fa98943691306406b549aa0112fcb3285e4bc394d927e37b0593dae0e",
+      "metrics_short.json": "0eb5d2f9262d30ab97fee6ffb9bbd278a71295717d63e2e76ec1742c6d6d6646",
       "pipeline.joblib": "3898f4df0659819c9c5213183590af871ac9335aab7a9f056716bda802137985",
+      "pipeline_short.joblib": "04efd08e88067d3abe44b3ed71951dc15107c0cbe14bc3d1ce7704acd4917d5e",
       "requirements.txt": "e759ba8c113e5dbbca09d1324f7fcaec96496bed6684ad5e288a966d1be6d1ff",
       "rms_enable_thresholds.json": "39f27f68799df134e2ce0780f4aeaf714dfa18f592232ffe91c54a6a74caf20c",
-      "train_counts.json": "e64e6d366daf60dff8f77482099e21b3c8b97592ce4b0658e4aec833d4955452"
+      "train_counts.json": "e64e6d366daf60dff8f77482099e21b3c8b97592ce4b0658e4aec833d4955452",
+      "train_counts_short.json": "8048095b1b044e25ed30bc1a10b6386040205bc73122deebfc55d506a6540080"
     }
   }
 }

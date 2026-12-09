@@ -134,8 +134,22 @@ def available_models() -> list[str]:
     return sorted({*ALIASES, *builtin_releases(), *_extension_factories()})
 
 
-def load_model(key: str | None = None, *, verify: bool = True) -> EmotionModel:
-    """Load an emotion model by key or alias."""
+def release_has_short(release: Release) -> bool:
+    """True when the release ships ``pipeline_short.joblib`` (1 s form)."""
+    variants = release.manifest.get("variants") or {}
+    short = variants.get("short") if isinstance(variants, dict) else None
+    if not isinstance(short, dict):
+        return (release.path / "pipeline_short.joblib").is_file()
+    pipeline = str(short.get("pipeline") or "pipeline_short.joblib")
+    return (release.path / pipeline).is_file()
+
+
+def load_model(key: str | None = None, *, verify: bool = True, variant: str | None = None) -> EmotionModel:
+    """Load an emotion model by key or alias.
+
+    ``variant`` is ``None`` / ``\"normal\"`` for the 2 s form, or ``\"short\"`` for the 1 s form when
+    the release ships it. Extensions ignore ``variant``.
+    """
     canonical = resolve_key(key)
     releases = builtin_releases()
     if canonical in releases:
@@ -144,7 +158,9 @@ def load_model(key: str | None = None, *, verify: bool = True) -> EmotionModel:
         release = releases[canonical]
         if verify:
             release.verify()
-        return ClassicalReleaseModel.load(release)
+        return ClassicalReleaseModel.load(release, variant=variant)
+    if variant not in (None, "", "normal", "default"):
+        raise ValueError(f"variant={variant!r} is only supported for built-in classical releases")
     factories = _extension_factories()
     if canonical in factories:
         return factories[canonical].load()(canonical)

@@ -172,7 +172,21 @@ class Predictor:
         return cls(loaded)
 
     @classmethod
-    def from_release_dir(cls, release_dir: str | Path) -> "Predictor":
-        """Load directly from a release artifact directory."""
+    def from_release_dir(
+        cls,
+        release_dir: str | Path,
+        *,
+        variant: str | None = None,
+    ) -> "Predictor":
+        """Load directly from a release artifact directory.
+
+        Parameters
+        ----------
+        release_dir:
+            Path to ``releases/<name>/<version>/``.
+        variant:
+            ``None`` / ``"normal"`` → 2 s ``pipeline.joblib`` (default).
+            ``"short"`` → 1 s ``pipeline_short.joblib`` when present.
+        """
         from exg_emotion.runtime.loader import load_from_dir
-        return cls(load_from_dir(release_dir))
+        return cls(load_from_dir(release_dir, variant=variant))

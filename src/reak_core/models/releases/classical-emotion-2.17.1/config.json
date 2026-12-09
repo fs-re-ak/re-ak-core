@@ -92,5 +92,32 @@
     "mean_rms_mean": 3.6791383407727154,
     "mean_rms_min": 2.4374644886729273,
     "mean_rms_max": 5.11868492348096
+  },
+  "variants": {
+    "normal": {
+      "pipeline": "pipeline.joblib",
+      "window_samples": 500,
+      "window_seconds": 2.0
+    },
+    "short": {
+      "pipeline": "pipeline_short.joblib",
+      "window_samples": 250,
+      "window_seconds": 1.0,
+      "sample_policy": "2.17.0 keep NEUTRAL+ANGER+CONTEMPT; other non-NEUTRAL \u2265 Q3; split to 1s non-overlapping; +FS004 ANGER_LOW\u2192ANGER 1s",
+      "fs004_anger_low_inject": {
+        "n": 54,
+        "sessions": [
+          "HERMES_FS004_S01_20261208",
+          "HERMES_FS004_S02_20261208",
+          "HERMES_FS004_S03_20261208"
+        ],
+        "participant_id": "FS004",
+        "label": "ANGER",
+        "mean_rms_mean": 3.6642356919084023,
+        "mean_rms_min": 2.2965797933560284,
+        "mean_rms_max": 5.851621195289276,
+        "window_samples": 250
+      }
+    }
   }
 }

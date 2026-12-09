@@ -1,39 +1,39 @@
 # classical-emotion v2.17.1 — Integration guide
 
-**2.16.1 runtime** (Neutral Auto `max_iters=1` + RMS enable gate) on a
-classifier trained like **2.17.0** plus **FS004 ANGER_LOW** windows labeled
-**ANGER** (low-amplitude frown in the Anger class). The enable gate is the
-field knob: raise the Anger floor to treat borderline low frown as Neutral;
-lower it to emit Anger.
+**Dual window forms** in one release (convention for classical-emotion going
+forward):
+
+| Form | Window | Checkpoint | Load |
+|---|---|---|---|
+| **normal** (default) | 2.0 s / 500 samples | `pipeline.joblib` | `Predictor.from_release_dir(path)` |
+| **short** | 1.0 s / 250 samples | `pipeline_short.joblib` | `Predictor.from_release_dir(path, variant="short")` |
+
+Both use the same strategy: 2.17.0 pool + **FS004 ANGER_LOW→ANGER**, plus
+**2.16.1 runtime** (Neutral Auto `max_iters=1` + tunable RMS enable gate;
+under-threshold → **Neutral**).
 
 ## Tunable RMS enable gates
 
-Defaults match **2.16.1 / 2.17.0** (Anger+Contempt @ Neutral Q3 ≈ 4.74; other
-emotions @ training Q1). Below floor → **Neutral**.
+Defaults match **2.16.1** (Anger+Contempt @ Neutral Q3 ≈ 4.74). Shared by both
+forms:
 
 ```python
-pred = Predictor.from_release_dir(release)
+pred = Predictor.from_release_dir(release)                 # 2 s
+pred_s = Predictor.from_release_dir(release, variant="short")  # 1 s
 pred.set_rms_enable_thresholds(ANGER=3.55)   # more sensitive
 pred.set_rms_enable_thresholds(ANGER=6.0)    # gate more low frown → Neutral
 pred.reset_rms_enable_thresholds()
 ```
 
-| API | Role |
-|---|---|
-| `get_rms_enable_thresholds()` | Active floors (µV mean channel-RMS) |
-| `get_default_rms_enable_thresholds()` | Shipped defaults |
-| `set_rms_enable_thresholds(...)` | Override one or more emotions |
-| `reset_rms_enable_thresholds()` | Restore shipped defaults |
-
 ## Recording Auto
 
-Call **`set_subject_context(windows)` once per recording** before `predict`
-(same as 2.16.1 / 2.17.0).
+Call **`set_subject_context(windows)` once per recording** before `predict`.
+Pass windows matching the loaded form (`[n, 8, 500]` or `[n, 8, 250]`).
 
 | | |
 |---|---|
 | Feature set | `extended_nm_a_rmsunit` (19 features) |
-| Classifier | **2.17.1** (2.17.0 + FS004 ANGER_LOW→ANGER) |
+| Classifier | **2.17.1** normal + short |
 | Runtime gate | 2.16.1 defaults; **tunable**; below → **Neutral** |
 | Recording calib | Neutral power Auto (`max_iters=1`) |
 | Fear | **emitted** when enabled by RMS |
@@ -42,7 +42,7 @@ Call **`set_subject_context(windows)` once per recording** before `predict`
 
 Copy this **entire directory** (or unzip `classical-emotion-2.17.1.zip`).
 
-The production alias points to **classical-emotion:2.17.1**.
+Production alias: **classical-emotion:2.17.1**.
 
 ---
 
@@ -51,9 +51,9 @@ The production alias points to **classical-emotion:2.17.1**.
 ```
 raw 8-ch EXG
     → 60 Hz notch, then 20–110 Hz bandpass
-    → 2.0 s windows (500 samples at 250 Hz)
+    → windows: 2.0 s (normal) or 1.0 s non-overlapping (short)
     → set_subject_context(all recording windows)   # once
-    → optional: set_rms_enable_thresholds(...)     # field sensitivity
+    → optional: set_rms_enable_thresholds(...)
     → this model (EQ + classifier + RMS gate → Neutral)
 ```
 
@@ -69,10 +69,11 @@ release = Path("path/to/classical-emotion/2.17.1")
 sys.path.insert(0, str(release))
 from exg_emotion.runtime.predictor import Predictor
 
-pred = Predictor.from_release_dir(release)
-pred.set_subject_context(windows)
-# optional: pred.set_rms_enable_thresholds(ANGER=3.55)
-out = pred.predict(window)
-```
+pred = Predictor.from_release_dir(release)  # normal 2 s
+pred.set_subject_context(windows_2s)
+out = pred.predict(window_2s)
 
-Without `set_subject_context`, behaviour matches gate-only (no power EQ).
+pred_s = Predictor.from_release_dir(release, variant="short")
+pred_s.set_subject_context(windows_1s)
+out_s = pred_s.predict(window_1s)
+```

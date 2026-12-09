@@ -15,7 +15,11 @@ from exg_emotion.core.interfaces import EmotionModel
 from exg_emotion.core.exceptions import ModelNotFoundError
 
 
-def load_from_dir(release_dir: str | Path) -> EmotionModel:
+def load_from_dir(
+    release_dir: str | Path,
+    *,
+    variant: str | None = None,
+) -> EmotionModel:
     """Instantiate an EmotionModel from a release artifact directory.
 
     The directory must contain a ``manifest.json`` with a
@@ -26,6 +30,9 @@ def load_from_dir(release_dir: str | Path) -> EmotionModel:
     ----------
     release_dir:
         Path to ``releases/<name>/<version>/``.
+    variant:
+        Optional form within the release (e.g. ``"short"`` for 1 s weights).
+        ``None`` / ``"normal"`` loads the default 2 s ``pipeline.joblib``.
 
     Returns
     -------
@@ -55,7 +62,15 @@ def load_from_dir(release_dir: str | Path) -> EmotionModel:
             f"{implementation} does not implement 'from_release_dir(release_dir)'"
         )
 
-    return cls.from_release_dir(release_dir)
+    try:
+        return cls.from_release_dir(release_dir, variant=variant)
+    except TypeError:
+        # Older model factories without variant= kwarg.
+        if variant not in (None, "", "normal"):
+            raise ModelNotFoundError(
+                f"{implementation} does not support variant={variant!r}"
+            )
+        return cls.from_release_dir(release_dir)
 
 
 def _import_class(dotted: str):

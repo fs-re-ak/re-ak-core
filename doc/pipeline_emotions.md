@@ -6,6 +6,10 @@
 
 Moment-to-moment emotion intensities from the 8-channel Hermes EXG recording. The default model is the alias `standard-latest`, which resolves to **classical-emotion 2.17.1**. `classical-emotion` remains the alias for 2.5.0. Selectable releases also include **2.5.0–2.17.0**. All are loaded from `reak_core.models.releases` after their manifest checksums match. Their README and INTEGRATION files still describe copying the release folder into another project; that text is part of the checksummed release and is not the install path.
 
+**Window timestamps** are the **centre** of each analysis window (median of the sample times in the window). Cognition keeps its own windowing and is not affected by emotion window length.
+
+**2.17.1 dual forms.** The normal form (2.0 s / hop 0.5 s) writes `results/Emotions.csv` and `features/emotions/`. When the release ships a short form, a second pass always runs with a **1.0 s** window and an **operational hop of 0.5 s** (training used non-overlapping 1 s windows) and writes under `features/emotions_short/` (`Emotions.csv`, `emotionClassifierInputs.csv`, `rmsSignals.csv`, `feature_set.json`, …). Load the short classifier with `load_model(key, variant="short")`.
+
 ## Input and invalid samples
 
 The same EXG file as cognition. See [overview](overview.md) for discovery order and the invalid-sample rule (non-finite, or within 0.1 µV of ±375 000 µV).
@@ -22,7 +26,7 @@ Preparation, in `reak_core.femg.signal`:
 
 | Release | Filter | `Emotions.csv` cells | Notes |
 |---|---|---|---|
-| classical-emotion 2.17.1 (default) | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Same runtime as 2.17.0 (Neutral Auto + RMS enable floors, **tunable**); under-gate → Neutral. Classifier adds FS004 `ANGER_LOW` windows labeled ANGER. Fear is emitted. Do not apply NLMS |
+| classical-emotion 2.17.1 (default) | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Same runtime as 2.17.0 (Neutral Auto + RMS enable floors, **tunable**); under-gate → Neutral. Classifier adds FS004 `ANGER_LOW` windows labeled ANGER. Dual forms: normal 2 s → `results/Emotions.csv`; short 1 s / hop 0.5 s → `features/emotions_short/`. Fear is emitted. Do not apply NLMS |
 | classical-emotion 2.17.0 | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Retrained keep-all Anger+Contempt; 2.16.1 runtime (Neutral Auto + RMS enable floors, **tunable**); under-gate → Neutral (not `ANGER-LOW`). Fear is emitted. Do not apply NLMS |
 | classical-emotion 2.16.4 | 60 Hz notch, then 20–110 Hz | One-hot, except under-gate Anger (`ANGER-LOW`) → 0.5 Anger + 0.5 Neutral | Same as 2.16.3; per-emotion RMS enable floors are tunable at runtime (`set_rms_enable_thresholds`). Fear is emitted. Do not apply NLMS |
 | classical-emotion 2.16.3 | 60 Hz notch, then 20–110 Hz | One-hot, except under-gate Anger (`ANGER-LOW`) → 0.5 Anger + 0.5 Neutral | Same as 2.16.1; under-gate Anger is logged as `ANGER-LOW` in `PredictedLabel` only. Fear is emitted. Do not apply NLMS |

@@ -4658,10 +4658,20 @@
   "sample_policy": "2.17.0 keep NEUTRAL+ANGER+CONTEMPT; other non-NEUTRAL \u2265 Q3; +FS004 ANGER_LOW remapped to ANGER",
   "neutral_q2_mean_rms": 3.5468935244832465,
   "neutral_q3_mean_rms": 4.743484912527945,
-  "protocol": "2.17.1 classifier (2.17 + FS004 ANGER_LOW\u2192ANGER) + 2.16.1 Neutral Auto + RMS enable gate (under \u2192 Neutral, tunable)",
+  "protocol": "2.17.1 dual (normal 2s + short 1s); FS004 ANGER_LOW\u2192ANGER; 2.16.1 Neutral Auto + RMS enable gate (under \u2192 Neutral, tunable)",
   "base_version": "2.16.1",
   "classifier_base": "2.17.1",
   "version": "2.17.1",
+  "variants": {
+    "normal": {
+      "window_samples": 500,
+      "window_seconds": 2.0
+    },
+    "short": {
+      "window_samples": 250,
+      "window_seconds": 1.0
+    }
+  },
   "neutral_power_auto": {
     "enabled": true,
     "max_iters": 1,
@@ -4753,6 +4763,84 @@
     },
     "n_base_217": 1945,
     "n_dropped_base_fs004_overlap": 0
+  },
+  "train_counts_short": {
+    "n_label_match_after_disconnect": 2083,
+    "n_wideband_missing": 9,
+    "n_after_coverage_rail": 2029,
+    "exclude_subjects": [
+      "P004",
+      "P007",
+      "P008",
+      "P009",
+      "P013",
+      "P018"
+    ],
+    "neutral_q2_mean_rms": 3.5468935244832465,
+    "neutral_q3_mean_rms": 4.743484912527945,
+    "n_neutral_for_q": 214,
+    "n_neutral_kept": 265,
+    "n_dropped_anger_below_q2": 0,
+    "n_dropped_contempt_below_q3": 0,
+    "n_dropped_other_below_q3": 84,
+    "n_after_rms_floor": 3944,
+    "sample_policy": "2.17.0 keep NEUTRAL+ANGER+CONTEMPT; other non-NEUTRAL \u2265 Q3; split to 1s non-overlapping; +FS004 ANGER_LOW\u2192ANGER 1s",
+    "class_before_floor": {
+      "ANGER": 249,
+      "CONTEMPT": 405,
+      "DISGUST": 196,
+      "FEAR": 210,
+      "HAPPINESS": 207,
+      "NEUTRAL": 265,
+      "SADNESS": 240,
+      "SURPRISE": 257
+    },
+    "class_after_floor": {
+      "ANGER": 552,
+      "CONTEMPT": 810,
+      "DISGUST": 372,
+      "FEAR": 392,
+      "HAPPINESS": 406,
+      "NEUTRAL": 530,
+      "SADNESS": 400,
+      "SURPRISE": 482
+    },
+    "fs002_sessions": [
+      "HERMES_FS002_S02_20261118",
+      "HERMES_FS002_S03_20261118",
+      "HERMES_FS002_S04_20261118",
+      "HERMES_FS002_S05_20261118",
+      "HERMES_FS002_S06_20261118",
+      "HERMES_FS002_S07_20261118"
+    ],
+    "mb001_sessions": [
+      "HERMES_MB001_S01_20261125"
+    ],
+    "skipped_pids": [
+      "FS003_S01"
+    ],
+    "window_samples": 250,
+    "window_seconds": 1.0,
+    "fs004_anger_low_inject": {
+      "n": 54,
+      "sessions": [
+        "HERMES_FS004_S01_20261208",
+        "HERMES_FS004_S02_20261208",
+        "HERMES_FS004_S03_20261208"
+      ],
+      "participant_id": "FS004",
+      "label": "ANGER",
+      "mean_rms_mean": 3.6642356919084023,
+      "mean_rms_min": 2.2965797933560284,
+      "mean_rms_max": 5.851621195289276,
+      "window_samples": 250
+    },
+    "n_base_1s_from_217": 3890
+  },
+  "metrics_short": {
+    "mean_accuracy": 0.4901203006346081,
+    "mean_accuracy_headline_21": 0.5433500846810227,
+    "n_folds": 32
   },
   "summary": {
     "exclude_pids": [
@@ -4990,7 +5078,11 @@
       "n_folds": 32,
       "n_headline": 26
     },
-    "production_alias_unchanged": true
+    "production_alias_unchanged": false,
+    "released": true,
+    "release_dir": "releases\\classical-emotion\\2.17.1",
+    "production_alias": "classical-emotion:2.17.1",
+    "runtime": "2.16.1 Auto + RMS gates (under\u2192Neutral, tunable)"
   },
-  "note": "2.17.0 pool + FS004 ANGER_LOW labeled ANGER. Runtime = 2.16.1 Auto + enable floors; below floor \u2192 Neutral; set_rms_enable_thresholds for field tuning."
+  "note": "Dual package: pipeline.joblib (2s) + pipeline_short.joblib (1s). Load short via Predictor.from_release_dir(..., variant='short')."
 }

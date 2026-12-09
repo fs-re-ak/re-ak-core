@@ -18,6 +18,7 @@ from reak_core.models.registry import (
     available_models,
     builtin_releases,
     load_model,
+    release_has_short,
     resolve_key,
 )
 
@@ -35,5 +36,6 @@ __all__ = [
     "available_models",
     "builtin_releases",
     "load_model",
+    "release_has_short",
     "resolve_key",
 ]

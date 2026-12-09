@@ -25,7 +25,11 @@ listed under "Fixed" with the affected files.
   rewrite is **Neutral** (not `ANGER-LOW`). Corrected package replaces the earlier incomplete drop.
 - classical-emotion **2.17.1**: same 2.16.1 runtime as 2.17.0, with a classifier trained like 2.17.0
   plus FS004 `ANGER_LOW` windows labeled **ANGER**. Floors stay **runtime-tunable**; under-gate
-  rewrite stays **Neutral**.
+  rewrite stays **Neutral**. Dual forms in one release: **normal** (2.0 s) and **short** (1.0 s
+  window). `load_model(..., variant="short")` loads the short checkpoint. Offline always writes
+  short under `features/emotions_short/` (including `Emotions.csv`) when the release ships it.
+  Operational short hop is **0.5 s** (training was non-overlapping 1 s). Online
+  `OnlineEmotionClassifier` accepts `window_samples` / `step_samples` (or the model's own sizes).
 
 ### Changed
 
@@ -33,6 +37,7 @@ listed under "Fixed" with the affected files.
   (was 2.17.0). Exact release keys still select that release; `classical-emotion` remains 2.5.0.
 - Alias `standard-latest` (and `DEFAULT_MODEL`) previously resolved to **classical-emotion 2.17.0**
   (was 2.16.4).
+- Window timestamps remain the **centre** of each analysis window (offline median; online mid-window).
 
 ## 1.7.0
 

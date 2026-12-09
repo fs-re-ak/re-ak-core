@@ -88,18 +88,27 @@ def feature_set_descriptor(model: EmotionModel) -> dict:
         extraction["code_checksums"] = code
 
     columns = list(model.feature_columns)
+    window_samples = int(getattr(model, "window_samples", None) or info.extra.get("window_samples") or WINDOW_SAMPLES)
+    step_samples = int(getattr(model, "step_samples", None) or info.extra.get("step_samples") or STEP_SAMPLES)
+    variant = str(getattr(model, "variant", None) or info.extra.get("variant") or "normal")
+    # Only non-default forms enter extraction so existing 2 s signatures stay stable.
+    if variant != "normal":
+        extraction["variant"] = variant
     identity = {
         "modality": MODALITY,
         "columns": columns,
-        "window_ms": round(WINDOW_SAMPLES * 1000 / EXG_SAMPLING_RATE),
-        "hop_ms": round(STEP_SAMPLES * 1000 / EXG_SAMPLING_RATE),
+        "window_ms": round(window_samples * 1000 / EXG_SAMPLING_RATE),
+        "hop_ms": round(step_samples * 1000 / EXG_SAMPLING_RATE),
         "extraction": extraction,
     }
     canonical = json.dumps(identity, sort_keys=True, separators=(",", ":"))
+    producer = {"reak_core_version": __version__, "model": info.key}
+    if variant != "normal":
+        producer["variant"] = variant
     return {
         "signature": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
         "name": info.feature_set,
         "dimension": len(columns),
         **identity,
-        "producer": {"reak_core_version": __version__, "model": info.key},
+        "producer": producer,
     }

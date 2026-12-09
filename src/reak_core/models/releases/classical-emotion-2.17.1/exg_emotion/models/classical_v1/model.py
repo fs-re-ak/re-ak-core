@@ -813,7 +813,12 @@ class ClassicalEmotionModel(EmotionModel):
     # ------------------------------------------------------------------
 
     @classmethod
-    def from_release_dir(cls, release_dir: str | Path) -> "ClassicalEmotionModel":
+    def from_release_dir(
+        cls,
+        release_dir: str | Path,
+        *,
+        variant: str | None = None,
+    ) -> "ClassicalEmotionModel":
         """Load a released model from its artifact directory.
 
         Expects the standard layout::
@@ -821,13 +826,44 @@ class ClassicalEmotionModel(EmotionModel):
             releases/<name>/<version>/
                 manifest.json
                 labels.json
-                pipeline.joblib
+                pipeline.joblib          # normal / 2 s (default)
+                pipeline_short.joblib    # optional short / 1 s
+
+        Parameters
+        ----------
+        variant:
+            ``None`` / ``"normal"`` loads ``pipeline.joblib`` (2 s).
+            ``"short"`` loads ``pipeline_short.joblib`` (1 s) when shipped.
         """
         import joblib
 
         release_dir = Path(release_dir)
         manifest = json.loads((release_dir / "manifest.json").read_text())
-        pipeline = joblib.load(release_dir / "pipeline.joblib")
+        variant_key = (variant or "normal").strip().lower()
+        if variant_key in ("", "normal", "default"):
+            pipeline_name = "pipeline.joblib"
+            input_spec = dict(manifest.get("input", {}))
+        elif variant_key == "short":
+            variants = manifest.get("variants") or {}
+            short_meta = variants.get("short") or {}
+            pipeline_name = str(short_meta.get("pipeline", "pipeline_short.joblib"))
+            input_spec = dict(manifest.get("input", {}))
+            input_spec["window_samples"] = int(
+                short_meta.get("window_samples", 250)
+            )
+            if "sample_rate_hz" in short_meta:
+                input_spec["sample_rate_hz"] = short_meta["sample_rate_hz"]
+        else:
+            raise ValueError(
+                f"unknown release variant {variant!r}; expected 'normal' or 'short'"
+            )
+
+        pipeline_path = release_dir / pipeline_name
+        if not pipeline_path.is_file():
+            raise FileNotFoundError(
+                f"missing {pipeline_path.name} for variant={variant_key!r} in {release_dir}"
+            )
+        pipeline = joblib.load(pipeline_path)
 
         # sklearn fits classifiers with alphabetically-sorted classes_.
         # That ordering must be used as the label list so that predict_proba
@@ -839,7 +875,6 @@ class ClassicalEmotionModel(EmotionModel):
         else:
             labels = json.loads((release_dir / "labels.json").read_text())
 
-        input_spec = manifest.get("input", {})
         ch_names = input_spec.get("channels")
 
         # Read feature_set and channel selection from config.json
