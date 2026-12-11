@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 RE-AK Technologies Inc.
 """
-Classical-emotion releases (2.5.0 through 2.17.1) as :class:`EmotionModel`.
+Classical-emotion releases (2.5.0 through 2.19.0) as :class:`EmotionModel`.
 
 Each release ships its own ``exg_emotion`` runtime, and its ``pipeline.joblib`` references that
 package by name. Loading a release therefore puts its folder first on ``sys.path`` and evicts any
@@ -370,3 +370,26 @@ class ClassicalReleaseModel(EmotionModel):
             model_features=features,
             emitted_label=emitted_label,
         )
+
+    def predict_ungated(self, samples: np.ndarray) -> EmotionWindowResult:
+        """Predict with RMS enable floors cleared so the intensity product sees ungated labels.
+
+        Temporarily replaces enable floors with an empty map (``_apply_rms_enable_gate`` no-ops),
+        then restores the previous floors. Releases without a gate API fall through to
+        :meth:`predict`.
+        """
+        setter = getattr(self, "set_rms_enable_thresholds", None)
+        getter = getattr(self, "get_rms_enable_thresholds", None)
+        if setter is None or getter is None:
+            return self.predict(samples)
+        try:
+            previous = dict(getter())
+        except Exception:  # noqa: BLE001
+            return self.predict(samples)
+        if not previous:
+            return self.predict(samples)
+        try:
+            setter({}, merge=False)
+            return self.predict(samples)
+        finally:
+            setter(previous, merge=False)

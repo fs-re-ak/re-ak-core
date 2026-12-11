@@ -64,6 +64,7 @@ def test_spec_only_for_models_scored_from_stored_features():
         "classical-emotion-2.16.4",
         "classical-emotion-2.17.0",
         "classical-emotion-2.17.1",
+        "classical-emotion-2.19.0",
     ):
         assert scoring_spec(load_model(key)) is None
 

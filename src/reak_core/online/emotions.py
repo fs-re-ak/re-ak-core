@@ -24,8 +24,12 @@ the offline computation, all forced by causality:
   predict, then ``push`` the finished window). No label is emitted until
   ``min_calibration_windows`` windows (default 60 = 30 s) have been seen, except for ``"none"``;
   session-neutral and Neutral-power-Auto releases still collect those windows before scoring.
-- High-RMS artifact rule: a window whose summed RMS exceeds the threshold takes the label of the latest
-  clean window within ``max_gap`` windows **before** it (never after), otherwise Neutral.
+- High-RMS artifact rule (gated / one-hot releases): a window whose summed RMS exceeds the threshold
+  takes the label of the latest clean window within ``max_gap`` windows **before** it (never after),
+  otherwise Neutral.
+- Intensity product (2.19.0+): labels are ungated (RMS enable floors cleared around predict); artefact
+  is mean channel-RMS ≥ 100 µV or mean EMG MDF < 35.5 Hz; fill borrows the latest clean label within
+  3.05 s **before** (never future), else Neutral; ``Emotions.csv`` cells are CDF intensity rows.
 
 Windows are 2.0 s every 0.5 s on the offline grid, so results are on the 2 Hz timebase. Several streams
 may share one loaded model: each classifier injects its own calibration before predicting.
@@ -38,12 +42,24 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 from scipy.signal import butter, iirnotch, tf2sos
 
 from reak_core.constants import EXG_SAMPLING_RATE, N_CHANNELS
 from reak_core.femg.emotions import _confidence, _intensities
+from reak_core.femg.intensity import (
+    ARTEFACT_MAX_GAP_S,
+    IntensityCdf,
+    intensity_for_label,
+    intensity_row,
+    is_artefact,
+    public_label,
+    release_has_intensity,
+    window_mdf_mean,
+    window_rms_mean,
+)
 from reak_core.femg.signal import FILTER_ORDER, NOTCH_Q, STEP_SAMPLES, WINDOW_SAMPLES
 from reak_core.io.exg import invalid_mask
 from reak_core.models import EMOTION_COLUMNS, EmotionModel, load_model
@@ -136,6 +152,17 @@ class OnlineEmotionClassifier:
         self._session_neutral = self.model.amplitude_calibration == "session_neutral_p20"
         self._neutral_power_auto = self.model.amplitude_calibration == "neutral_power_auto"
         self._calibration_free = self.model.amplitude_calibration == "none"
+        release_dir = model.info.release_dir
+        if release_dir is None and hasattr(model, "release"):
+            release_dir = model.release.path
+        self._intensity_product = bool(getattr(model.postprocess, "intensity_product", False)) or release_has_intensity(
+            release_dir
+        )
+        self._intensity_cdf: IntensityCdf | None = None
+        if self._intensity_product:
+            if release_dir is None:
+                raise FileNotFoundError(f"{model.info.key}: intensity product requires a release directory")
+            self._intensity_cdf = IntensityCdf.load(Path(release_dir) / "intensity_rms_cdf.npz")
         self.reset()
 
     # -- Lifecycle ----------------------------------------------------------------------------------
@@ -146,6 +173,7 @@ class OnlineEmotionClassifier:
         self._wl: deque[np.ndarray] = deque(maxlen=self.calibration_windows)
         self._stats: tuple[np.ndarray, ...] | None = None
         self._last_clean: tuple[int, OnlineEmotionResult] | None = None
+        self._last_clean_intensity: tuple[float, str] | None = None
         self._window_index = 0
         self._clock.reset()
         self._filter.reset()
@@ -191,6 +219,7 @@ class OnlineEmotionClassifier:
         if block.restart:
             self._filter.reset()
             self._last_clean = None
+            self._last_clean_intensity = None
         invalid = invalid_mask(block.data)
         filtered = self._filter.process(np.where(invalid, np.nan, block.data))
         any_invalid = invalid.any(axis=1)
@@ -198,6 +227,14 @@ class OnlineEmotionClassifier:
             self._classify(start, chunk, bad)
             for start, chunk, bad in self._windower.feed(block.start, filtered, any_invalid, block.restart)
         ]
+
+    def _predict_live(self, window: np.ndarray):
+        """Score one filtered window; intensity product uses ungated labels."""
+        if self._intensity_product:
+            predict_ungated = getattr(self.model, "predict_ungated", None)
+            if callable(predict_ungated):
+                return predict_ungated(window)
+        return self.model.predict(window)
 
     def _classify(self, start: int, chunk: np.ndarray, bad: np.ndarray) -> OnlineEmotionResult:
         self._window_index += 1
@@ -209,7 +246,7 @@ class OnlineEmotionClassifier:
         rms = np.sqrt(np.mean(window**2, axis=1))
         wl = np.sum(np.abs(np.diff(window[self._emg], axis=1)), axis=1)
         if self._calibration_free:
-            result = self.model.predict(window)
+            result = self._predict_live(window)
         elif self._neutral_power_auto:
             # High-RMS windows still get a live label after warm-up, but must not enter the Neutral ring.
             artifact_preview = bool(rms.sum() > self.post.high_rms_threshold_uv)
@@ -228,7 +265,9 @@ class OnlineEmotionClassifier:
                     return OnlineEmotionResult(status="calibrating", channel_rms=rms, **base)
                 self._update_stats()
                 self.model.set_amplitude_stats(*self._stats)
-                result = self.model.predict(window)
+                result = self._predict_live(window)
+        if self._intensity_product and self._intensity_cdf is not None:
+            return self._finish_intensity(result, rms, base)
         label = result.label
         confidence = _confidence(result, self.post.one_hot)
         intensities = dict(zip(EMOTION_COLUMNS, _intensities(result, self.post.one_hot)))
@@ -254,6 +293,40 @@ class OnlineEmotionClassifier:
             out.label, out.confidence = "Neutral", 1.0 - confidence
         if not artifact:
             self._last_clean = (self._window_index, out)
+        return out
+
+    def _finish_intensity(self, result, rms: np.ndarray, base: dict) -> OnlineEmotionResult:
+        """Build a live intensity row: ungated label → causal artefact fill → CDF intensity."""
+        ungated = public_label(result)
+        rms_mean = window_rms_mean(result, self.model.feature_columns)
+        mdf_mean = window_mdf_mean(result, self.model.feature_columns)
+        artifact = is_artefact(rms_mean, mdf_mean)
+        filled = ungated
+        reason = None
+        if artifact:
+            t = float(base["time_s"])
+            donor = self._last_clean_intensity
+            if donor is not None and (t - donor[0]) <= ARTEFACT_MAX_GAP_S:
+                filled = donor[1]
+                reason = "intensity_artefact_borrowed"
+            else:
+                filled = "Neutral"
+                reason = "intensity_artefact_neutral"
+        intensity = intensity_for_label(self._intensity_cdf, filled, rms_mean)
+        intensities = dict(zip(EMOTION_COLUMNS, intensity_row(filled, intensity)))
+        out = OnlineEmotionResult(
+            status="ok",
+            label=filled,
+            confidence=float(intensity if filled != "Neutral" else 1.0),
+            intensities=intensities,
+            probabilities=dict(result.probabilities),
+            channel_rms=rms,
+            high_rms_artifact=artifact,
+            relabel_reason=reason,
+            **base,
+        )
+        if not artifact:
+            self._last_clean_intensity = (float(base["time_s"]), ungated)
         return out
 
     def _apply_high_rms(self, out: OnlineEmotionResult) -> None:
@@ -350,7 +423,7 @@ class OnlineEmotionClassifier:
         previous = getattr(inner, "_power_offsets_uv2", None)
         try:
             inner._power_offsets_uv2 = None if offsets is None else np.asarray(offsets, dtype=np.float64)
-            return self.model.predict(window)
+            return self._predict_live(window)
         finally:
             inner._power_offsets_uv2 = previous
 
@@ -368,7 +441,7 @@ class OnlineEmotionClassifier:
             t_start = start / self.fs
             t_end = (start + window.shape[1]) / self.fs
             inner.advance_to(t_start)
-            result = self.model.predict(window) if self.calibrated else None
+            result = self._predict_live(window) if self.calibrated else None
             inner.push(window, t_end)
             return result
         finally:
