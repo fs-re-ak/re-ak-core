@@ -8,9 +8,9 @@ Built-in releases live in ``reak_core/models/releases/<key>/`` (``manifest.json`
 ``reak_core.models`` entry point group: each entry point is a callable ``factory(key) -> EmotionModel``
 registered under the model key.
 
-Aliases: ``standard-latest`` is the default model of the core (classical-emotion 2.17.1);
+Aliases: ``standard-latest`` is the default model of the core (classical-emotion 2.19.0);
 ``classical-emotion`` is the historical NucleusKit alias for 2.5.0. Built-in releases also
-include 2.5.0–2.17.0 as selectable keys.
+include 2.5.0–2.17.1 as selectable keys.
 
 Author(s):
     RE-AK Technologies Inc., Fall 2026
@@ -30,7 +30,7 @@ from reak_core.models.base import EmotionModel, PostprocessSpec, PreprocessSpec
 logger = logging.getLogger(__name__)
 
 RELEASES_DIR = Path(__file__).parent / "releases"
-DEFAULT_MODEL = "classical-emotion-2.17.1"
+DEFAULT_MODEL = "classical-emotion-2.19.0"
 ALIASES: dict[str, str] = {
     "standard-latest": DEFAULT_MODEL,
     "classical-emotion": "classical-emotion-2.5.0",
@@ -82,6 +82,7 @@ class Release:
         spec = self.manifest.get("reak_core", {}).get("postprocessing", {})
         high = spec.get("high_rms", {})
         low = spec.get("low_confidence", {})
+        intensity = bool(spec.get("intensity_product", False)) or (self.path / "intensity_rms_cdf.npz").is_file()
         return PostprocessSpec(
             one_hot=bool(spec.get("one_hot", False)),
             high_rms_enabled=bool(high.get("enabled", True)),
@@ -89,6 +90,7 @@ class Release:
             high_rms_max_gap_windows=int(high.get("max_gap_windows", 6)),
             low_confidence_enabled=bool(low.get("enabled", False)),
             low_confidence_threshold=float(low.get("threshold", 0.3)),
+            intensity_product=intensity,
         )
 
     def verify(self) -> None:
@@ -142,6 +144,13 @@ def release_has_short(release: Release) -> bool:
         return (release.path / "pipeline_short.joblib").is_file()
     pipeline = str(short.get("pipeline") or "pipeline_short.joblib")
     return (release.path / pipeline).is_file()
+
+
+def release_has_intensity(release: Release) -> bool:
+    """True when the release ships the intensity CDF used for product ``Emotions.csv``."""
+    if bool((release.manifest.get("reak_core") or {}).get("postprocessing", {}).get("intensity_product")):
+        return True
+    return (release.path / "intensity_rms_cdf.npz").is_file()
 
 
 def load_model(key: str | None = None, *, verify: bool = True, variant: str | None = None) -> EmotionModel:

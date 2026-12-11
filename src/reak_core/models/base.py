@@ -46,6 +46,8 @@ class PostprocessSpec:
     high_rms_max_gap_windows: int = 6
     low_confidence_enabled: bool = False
     low_confidence_threshold: float = 0.3
+    intensity_product: bool = False
+    """When True, ``Emotions.csv`` is CDF intensity from ungated labels (2.19.0+)."""
 
     def with_overrides(self, **overrides) -> PostprocessSpec:
         values = {**self.__dict__, **{k: v for k, v in overrides.items() if v is not None}}

@@ -17,6 +17,14 @@ listed under "Fixed" with the affected files.
 
 ### Added
 
+- classical-emotion **2.19.0**: dual forms (normal 2.0 s / short 1.0 s, **operate hop 0.5 s** for
+  both) with **intensity** as the product `results/Emotions.csv` (ungated Neutral Auto + classifier
+  labels → artefact fill → CDF intensity `E=I`, `Neutral=1−I`). Artefact: mean channel-RMS ≥ 100 µV
+  or mean EMG MDF < 35.5 Hz; nearest clean within 3.05 s (online: past-only). Sidecar
+  `features/emotions/intensity.csv` (and short under `features/emotions_short/`).
+  `ClassicalReleaseModel.predict_ungated` clears RMS enable floors for the intensity path. RMS
+  enable floors remain on the release for older gated one-hot use; they do **not** rewrite the
+  intensity product rows. Legacy sum-RMS 200 µV relabel is skipped on the intensity Emotions path.
 - classical-emotion **2.16.4** (same as 2.16.3) with **runtime-tunable** per-emotion RMS enable
   floors on `EmotionModel` / `ClassicalReleaseModel` (`get/set/reset_rms_enable_thresholds`, plus
   under-gate label getters/setters). Defaults match 2.16.3; `ANGER-LOW` mapping unchanged.
@@ -33,8 +41,10 @@ listed under "Fixed" with the affected files.
 
 ### Changed
 
-- Alias `standard-latest` (and `DEFAULT_MODEL`) now resolves to **classical-emotion 2.17.1**
-  (was 2.17.0). Exact release keys still select that release; `classical-emotion` remains 2.5.0.
+- Alias `standard-latest` (and `DEFAULT_MODEL`) now resolves to **classical-emotion 2.19.0**
+  (was 2.17.1). Exact release keys still select that release; `classical-emotion` remains 2.5.0.
+- Alias `standard-latest` (and `DEFAULT_MODEL`) previously resolved to **classical-emotion 2.17.1**
+  (was 2.17.0).
 - Alias `standard-latest` (and `DEFAULT_MODEL`) previously resolved to **classical-emotion 2.17.0**
   (was 2.16.4).
 - Window timestamps remain the **centre** of each analysis window (offline median; online mid-window).
