@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 RE-AK Technologies Inc.
 """
-Classical-emotion releases (2.5.0 through 2.16.4) as :class:`EmotionModel`.
+Classical-emotion releases (2.5.0 through 2.17.1) as :class:`EmotionModel`.
 
 Each release ships its own ``exg_emotion`` runtime, and its ``pipeline.joblib`` references that
 package by name. Loading a release therefore puts its folder first on ``sys.path`` and evicts any
@@ -119,13 +119,43 @@ def _session_neutral_features(model):  # noqa: ANN001
     return features
 
 
+def _normalize_variant(variant: str | None) -> str:
+    key = (variant or "normal").strip().lower()
+    if key in ("", "normal", "default"):
+        return "normal"
+    if key == "short":
+        return "short"
+    raise ValueError(f"unknown release variant {variant!r}; expected 'normal' or 'short'")
+
+
+def _window_samples_for(release: Release, variant: str) -> int:
+    if variant == "short":
+        short = (release.manifest.get("variants") or {}).get("short") or {}
+        if not short:
+            short = (release.config().get("variants") or {}).get("short") or {}
+        return int(short.get("window_samples") or 250)
+    return int(release.config().get("window_samples") or 500)
+
+
 class ClassicalReleaseModel(EmotionModel):
     """A classical-emotion release loaded from its folder."""
 
-    def __init__(self, predictor, release: Release, feature_fn=None) -> None:  # noqa: ANN001
+    def __init__(
+        self,
+        predictor,
+        release: Release,
+        feature_fn=None,
+        *,
+        variant: str = "normal",
+        window_samples: int = 500,
+        step_samples: int = 125,
+    ) -> None:  # noqa: ANN001
         self._predictor = predictor
         self._feature_fn = feature_fn
         self.release = release
+        self.variant = variant
+        self.window_samples = int(window_samples)
+        self.step_samples = int(step_samples)
         feature_set = str(release.config().get("feature_set", ""))
         self.info = ModelInfo(
             key=release.key,
@@ -134,25 +164,52 @@ class ClassicalReleaseModel(EmotionModel):
             feature_set=feature_set,
             kind="classical",
             release_dir=release.path,
+            extra={"variant": variant, "window_samples": self.window_samples, "step_samples": self.step_samples},
         )
         self.preprocess = release.preprocess()
         self.postprocess = release.postprocess()
         self.feature_columns = _feature_columns_for(feature_set)
 
     @classmethod
-    def load(cls, release: Release) -> ClassicalReleaseModel:
+    def load(cls, release: Release, *, variant: str | None = None) -> ClassicalReleaseModel:
+        from reak_core.femg.signal import STEP_SAMPLES
+        from reak_core.models.registry import release_has_short
+
+        variant_key = _normalize_variant(variant)
+        if variant_key == "short" and not release_has_short(release):
+            raise ValueError(f"{release.key} has no short (1 s) variant")
+        window_samples = _window_samples_for(release, variant_key)
         _activate(release.path)
         impl = str(release.manifest.get("runtime", {}).get("implementation", ""))
         if impl.endswith(":SessionNeutralModel"):
+            if variant_key != "normal":
+                raise ValueError(f"{release.key} SessionNeutralModel has no variant={variant_key!r}")
             from exg_emotion.models.classical_v1.session_neutral import (  # type: ignore[import-not-found]
                 SessionNeutralModel,
             )
 
             model = SessionNeutralModel.from_release_dir(release.path)
-            return cls(_SessionNeutralPredictor(model), release, feature_fn=_session_neutral_features(model))
+            return cls(
+                _SessionNeutralPredictor(model),
+                release,
+                feature_fn=_session_neutral_features(model),
+                variant=variant_key,
+                window_samples=window_samples,
+                step_samples=STEP_SAMPLES,
+            )
         from exg_emotion.runtime.predictor import Predictor  # type: ignore[import-not-found]
 
-        return cls(Predictor.from_release_dir(release.path), release)
+        if variant_key == "short":
+            predictor = Predictor.from_release_dir(release.path, variant="short")
+        else:
+            predictor = Predictor.from_release_dir(release.path)
+        return cls(
+            predictor,
+            release,
+            variant=variant_key,
+            window_samples=window_samples,
+            step_samples=STEP_SAMPLES,
+        )
 
     def reset(self) -> None:
         inner = self._predictor._model

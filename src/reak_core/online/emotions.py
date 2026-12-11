@@ -104,6 +104,8 @@ class OnlineEmotionClassifier:
         calibration_windows: int = 600,
         min_calibration_windows: int = 60,
         max_fill_samples: int = 500,
+        window_samples: int | None = None,
+        step_samples: int | None = None,
     ) -> None:
         if not isinstance(model, EmotionModel):
             model = load_model(model)
@@ -116,11 +118,21 @@ class OnlineEmotionClassifier:
         self.post = model.postprocess
         self.calibration_windows = calibration_windows
         self.min_calibration_windows = min_calibration_windows
+        self.window_samples = int(
+            window_samples
+            if window_samples is not None
+            else getattr(model, "window_samples", None) or model.info.extra.get("window_samples") or WINDOW_SAMPLES
+        )
+        self.step_samples = int(
+            step_samples
+            if step_samples is not None
+            else getattr(model, "step_samples", None) or model.info.extra.get("step_samples") or STEP_SAMPLES
+        )
         self._sos = _filter_sos(model, fs)
         self._emg = list(model.emg_indices)
         self._clock = SampleClock(max_fill_samples)
         self._filter = CausalSosFilter(self._sos, N_CHANNELS)
-        self._windower = Windower(WINDOW_SAMPLES, STEP_SAMPLES, warmup=FILTER_WARMUP_SAMPLES)
+        self._windower = Windower(self.window_samples, self.step_samples, warmup=FILTER_WARMUP_SAMPLES)
         self._session_neutral = self.model.amplitude_calibration == "session_neutral_p20"
         self._neutral_power_auto = self.model.amplitude_calibration == "neutral_power_auto"
         self._calibration_free = self.model.amplitude_calibration == "none"
@@ -189,11 +201,11 @@ class OnlineEmotionClassifier:
 
     def _classify(self, start: int, chunk: np.ndarray, bad: np.ndarray) -> OnlineEmotionResult:
         self._window_index += 1
-        centre = start + WINDOW_SAMPLES // 2
+        centre = start + self.window_samples // 2
         base = {"sample": centre, "time_s": centre / self.fs}
         if bad.any() or not np.all(np.isfinite(chunk)):
             return OnlineEmotionResult(status="null", **base)
-        window = chunk.T.astype(np.float64, copy=True)  # (8, 500), offline layout
+        window = chunk.T.astype(np.float64, copy=True)  # (8, window_samples), offline layout
         rms = np.sqrt(np.mean(window**2, axis=1))
         wl = np.sum(np.abs(np.diff(window[self._emg], axis=1)), axis=1)
         if self._calibration_free:

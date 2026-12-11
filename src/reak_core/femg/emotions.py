@@ -6,7 +6,8 @@ Emotion inference from fEMG.
 Outputs (decision D10):
 
 - ``results/Emotions.csv``: one column per emotion on the 2 Hz timebase (probabilities, or a one-hot
-  of the emitted label for releases that declare it), ``NULL`` for null windows.
+  of the emitted label for releases that declare it), ``NULL`` for null windows. Produced by the
+  normal (2.0 s) form. Window timestamps are the centre of each analysis window (median sample time).
 - ``features/emotions/emotionClassifierInputs.csv``: per classified window, the features, the raw
   classifier label and confidence, the raw per-channel RMS (``HEAD_*_RMS``, µV) and
   ``HighRmsArtifact``.
@@ -16,7 +17,9 @@ Outputs (decision D10):
   ``emotionClassifierInputs.csv`` (:func:`reak_core.femg.feature_set.feature_set_descriptor`).
 - ``features/emotions/scoring_model.json``: what a server needs to equalize the stored vectors and
   score them again (:func:`reak_core.femg.equalizer.scoring_spec`), when the model supports it.
-- ``results/emotion_model.json``: the model that produced the outputs (the only sidecar).
+- ``features/emotions_short/``: same file names as ``features/emotions/`` plus ``Emotions.csv``, for
+  the short (1.0 s window, 0.5 s hop) form when the release ships it.
+- ``results/emotion_model.json``: the model that produced the outputs (the only results sidecar).
 
 Author(s):
     RE-AK Technologies Inc., Fall 2026
@@ -36,10 +39,11 @@ from reak_core.constants import N_CHANNELS, OUTPUT_RMS_COLUMNS
 from reak_core.femg import heuristics
 from reak_core.femg.equalizer import scoring_spec
 from reak_core.femg.feature_set import feature_set_descriptor
-from reak_core.femg.signal import prepare, windows
+from reak_core.femg.signal import STEP_SAMPLES, WINDOW_SAMPLES, prepare, windows
 from reak_core.io.exg import load_exg
 from reak_core.models import EMOTION_COLUMNS, EmotionModel, load_model
 from reak_core.models.base import EmotionWindowResult
+from reak_core.models.registry import release_has_short
 from reak_core.sync.resample import snap_to_timebase
 
 logger = logging.getLogger(__name__)
@@ -47,6 +51,7 @@ logger = logging.getLogger(__name__)
 EMOTIONS_CSV = os.path.join("results", "Emotions.csv")
 SIDECAR = os.path.join("results", "emotion_model.json")
 EMOTIONS_DIR = os.path.join("features", "emotions")
+EMOTIONS_SHORT_DIR = os.path.join("features", "emotions_short")
 CLASSIFIER_INPUTS = os.path.join(EMOTIONS_DIR, "emotionClassifierInputs.csv")
 RMS_SIGNALS = os.path.join(EMOTIONS_DIR, "rmsSignals.csv")
 AVG_RMS = os.path.join(EMOTIONS_DIR, "avgRms.csv")
@@ -68,6 +73,8 @@ class EmotionRun:
     relabeled_high_rms: int
     relabeled_low_confidence: int
     skipped: bool = False
+    short_windows: int = 0
+    short_null_windows: int = 0
 
 
 def _is_anger_low(result: EmotionWindowResult) -> bool:
@@ -117,7 +124,18 @@ def outputs_are_current(session_root: str, model_key: str) -> bool:
         return False
 
 
-def write_sidecar(session_root: str, model: EmotionModel) -> None:
+def short_outputs_are_current(session_root: str) -> bool:
+    """True when the short-form feature tree looks complete."""
+    needed = (
+        os.path.join(EMOTIONS_SHORT_DIR, "Emotions.csv"),
+        os.path.join(EMOTIONS_SHORT_DIR, "emotionClassifierInputs.csv"),
+        os.path.join(EMOTIONS_SHORT_DIR, "rmsSignals.csv"),
+        os.path.join(EMOTIONS_SHORT_DIR, "feature_set.json"),
+    )
+    return all(os.path.isfile(os.path.join(session_root, p)) for p in needed)
+
+
+def write_sidecar(session_root: str, model: EmotionModel, *, short: bool = False) -> None:
     info = model.info
     sidecar = {
         "model": info.key,
@@ -126,6 +144,9 @@ def write_sidecar(session_root: str, model: EmotionModel) -> None:
         "feature_set": info.feature_set,
         "kind": info.kind,
     }
+    if short:
+        sidecar["short_variant"] = True
+        sidecar["short_feature_dir"] = EMOTIONS_SHORT_DIR.replace("\\", "/")
     os.makedirs(os.path.join(session_root, "results"), exist_ok=True)
     with open(os.path.join(session_root, SIDECAR), "w", encoding="utf-8") as fh:
         json.dump(sidecar, fh, indent=2)
@@ -134,107 +155,82 @@ def write_sidecar(session_root: str, model: EmotionModel) -> None:
         os.remove(legacy)
 
 
-def write_feature_set(session_root: str, model: EmotionModel) -> None:
+def write_feature_set(session_root: str, model: EmotionModel, *, features_dir: str = EMOTIONS_DIR) -> None:
     """Write the descriptor of the feature columns of ``emotionClassifierInputs.csv``."""
-    os.makedirs(os.path.join(session_root, EMOTIONS_DIR), exist_ok=True)
-    with open(os.path.join(session_root, FEATURE_SET), "w", encoding="utf-8") as fh:
+    os.makedirs(os.path.join(session_root, features_dir), exist_ok=True)
+    path = os.path.join(session_root, features_dir, "feature_set.json")
+    with open(path, "w", encoding="utf-8") as fh:
         json.dump(feature_set_descriptor(model), fh, indent=2)
 
 
-def write_scoring_model(session_root: str, model: EmotionModel) -> None:
+def write_scoring_model(session_root: str, model: EmotionModel, *, features_dir: str = EMOTIONS_DIR) -> None:
     """Write the equalizer scoring spec of ``model``, or remove a stale one when it has none."""
-    path = os.path.join(session_root, SCORING_MODEL)
+    path = os.path.join(session_root, features_dir, "scoring_model.json")
     spec = scoring_spec(model)
     if spec is None:
         if os.path.isfile(path):
             os.remove(path)
         return
-    os.makedirs(os.path.join(session_root, EMOTIONS_DIR), exist_ok=True)
+    os.makedirs(os.path.join(session_root, features_dir), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(spec, fh, indent=2)
 
 
-def compute_emotions(
-    session_root: str,
-    model: str | EmotionModel | None = None,
+def _classify_recording(
+    model: EmotionModel,
+    filtered: np.ndarray,
+    timestamps: np.ndarray,
     *,
-    force: bool = False,
-    high_rms_threshold_uv: float | None = None,
-    high_rms_max_gap_windows: int | None = None,
-    low_confidence_threshold: float | None = None,
-    high_rms_enabled: bool | None = None,
-    low_confidence_enabled: bool | None = None,
-) -> EmotionRun | None:
-    """Compute and write the emotion outputs of a session.
-
-    ``model`` is a model key or alias (default ``standard-latest`` → 2.16.4) or a loaded model.
-    The post-processing parameters override the release defaults (decision D8). Existing outputs
-    produced by the same model are kept unless ``force`` is set. Returns ``None`` when the session
-    has no usable EXG.
-    """
-    if not isinstance(model, EmotionModel):
-        model = load_model(model)
-    post = model.postprocess.with_overrides(
-        high_rms_threshold_uv=high_rms_threshold_uv,
-        high_rms_max_gap_windows=high_rms_max_gap_windows,
-        low_confidence_threshold=low_confidence_threshold,
-        high_rms_enabled=high_rms_enabled,
-        low_confidence_enabled=low_confidence_enabled,
-    )
-    if not force and outputs_are_current(session_root, model.info.key):
-        logger.info("Emotion outputs of %s already present, skipping", model.info.key)
-        if not os.path.isfile(os.path.join(session_root, FEATURE_SET)):
-            write_feature_set(session_root, model)
-        if not os.path.isfile(os.path.join(session_root, SCORING_MODEL)):
-            write_scoring_model(session_root, model)
-        return EmotionRun(model.info.key, 0, 0, 0, 0, skipped=True)
-
-    recording = load_exg(session_root)
-    if recording is None:
-        return None
-    if recording.data.ndim != 2 or recording.data.shape[1] != N_CHANNELS:
-        logger.error("Expected %d EXG channels, got shape %s", N_CHANNELS, recording.data.shape)
-        return None
-
-    filtered, _ = prepare(recording.data, model.preprocess)
-    all_windows = list(windows(filtered, recording.timestamps))
+    window: int,
+    step: int,
+    post,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, int, int]:
+    """Run one form over the filtered recording; returns emotion, inputs, rms, relabeled, n_win, n_null."""
+    all_windows = list(windows(filtered, timestamps, window=window, step=step))
     if not all_windows:
-        logger.error("Recording too short for a 2.0 s window")
-        return None
+        return (
+            pd.DataFrame(columns=["Timestamp"] + EMOTION_COLUMNS),
+            pd.DataFrame(),
+            pd.DataFrame(columns=["Timestamp"] + RMS_COLUMNS),
+            pd.DataFrame(columns=["Timestamp"] + heuristics.AUDIT_COLUMNS),
+            0,
+            0,
+        )
 
     model.reset()
     valid = [w.samples for w in all_windows if not w.is_null]
     if valid:
         model.set_subject_context(np.stack(valid))
     else:
-        logger.warning("No valid window for subject calibration")
+        logger.warning("No valid window for subject calibration (%s)", getattr(model, "variant", "normal"))
 
     emotion_rows, rms_rows, model_rows = [], [], []
-    for window in all_windows:
-        if window.is_null:
-            emotion_rows.append([window.timestamp] + [np.nan] * len(EMOTION_COLUMNS))
-            rms_rows.append([window.timestamp] + [np.nan] * N_CHANNELS)
+    for window_row in all_windows:
+        if window_row.is_null:
+            emotion_rows.append([window_row.timestamp] + [np.nan] * len(EMOTION_COLUMNS))
+            rms_rows.append([window_row.timestamp] + [np.nan] * N_CHANNELS)
             continue
-        result = model.predict(window.samples)
-        emotion_rows.append([window.timestamp] + _intensities(result, post.one_hot))
-        rms_rows.append([window.timestamp] + result.channel_rms.tolist())
+        result = model.predict(window_row.samples)
+        emotion_rows.append([window_row.timestamp] + _intensities(result, post.one_hot))
+        rms_rows.append([window_row.timestamp] + result.channel_rms.tolist())
         model_rows.append(
-            [window.timestamp]
+            [window_row.timestamp]
             + result.model_features.tolist()
             + [_feature_label(result), _confidence(result, post.one_hot)]
             + result.channel_rms.tolist()
         )
 
-    emotions_dir = os.path.join(session_root, EMOTIONS_DIR)
-    os.makedirs(emotions_dir, exist_ok=True)
-    os.makedirs(os.path.join(session_root, "results"), exist_ok=True)
-
     emo_df = pd.DataFrame(emotion_rows, columns=["Timestamp"] + EMOTION_COLUMNS)
     inputs_columns = ["Timestamp"] + model.feature_columns + ["PredictedLabel", "PredictedConfidence"] + RMS_COLUMNS
     inputs_df = pd.DataFrame(model_rows, columns=inputs_columns)
-    inputs_df["HighRmsArtifact"] = inputs_df[RMS_COLUMNS].sum(axis=1).gt(post.high_rms_threshold_uv).to_numpy()
+    if not inputs_df.empty:
+        inputs_df["HighRmsArtifact"] = inputs_df[RMS_COLUMNS].sum(axis=1).gt(post.high_rms_threshold_uv).to_numpy()
 
-    model_df = inputs_df[["Timestamp"] + RMS_COLUMNS + ["PredictedLabel", "PredictedConfidence"]].copy()
+    model_df = (
+        inputs_df[["Timestamp"] + RMS_COLUMNS + ["PredictedLabel", "PredictedConfidence"]].copy()
+        if not inputs_df.empty
+        else pd.DataFrame(columns=["Timestamp"] + RMS_COLUMNS + ["PredictedLabel", "PredictedConfidence"])
+    )
     audit = []
     if post.high_rms_enabled and not model_df.empty:
         model_df, emo_df, rel = heuristics.apply_high_rms(
@@ -250,28 +246,182 @@ def compute_emotions(
         if non_empty
         else pd.DataFrame(columns=list(model_df.columns) + heuristics.AUDIT_COLUMNS)
     )
-
-    inputs_df.to_csv(os.path.join(session_root, CLASSIFIER_INPUTS), index=False)
-    pd.DataFrame(np.asarray(rms_rows, dtype=float), columns=["Timestamp"] + RMS_COLUMNS).to_csv(
-        os.path.join(session_root, RMS_SIGNALS), index=False
-    )
-    relabeled.to_csv(os.path.join(session_root, RELABELED), index=False)
-    avg = model_df[["Timestamp", "PredictedLabel", "PredictedConfidence"]].copy()
-    avg.insert(1, "AvgRMS", model_df[RMS_COLUMNS].mean(axis=1))
-    avg.to_csv(os.path.join(session_root, AVG_RMS), index=False)
-    snap_to_timebase(emo_df).to_csv(os.path.join(session_root, EMOTIONS_CSV), na_rep="NULL", index=False)
-    write_sidecar(session_root, model)
-    write_feature_set(session_root, model)
-    write_scoring_model(session_root, model)
-
+    rms_df = pd.DataFrame(np.asarray(rms_rows, dtype=float), columns=["Timestamp"] + RMS_COLUMNS)
     n_null = sum(1 for w in all_windows if w.is_null)
+    return emo_df, inputs_df, rms_df, relabeled, len(all_windows), n_null
+
+
+def _write_feature_tree(
+    session_root: str,
+    features_dir: str,
+    model: EmotionModel,
+    emo_df: pd.DataFrame,
+    inputs_df: pd.DataFrame,
+    rms_df: pd.DataFrame,
+    relabeled: pd.DataFrame,
+    *,
+    write_emotions_csv: bool,
+) -> None:
+    out = os.path.join(session_root, features_dir)
+    os.makedirs(out, exist_ok=True)
+    inputs_df.to_csv(os.path.join(out, "emotionClassifierInputs.csv"), index=False)
+    rms_df.to_csv(os.path.join(out, "rmsSignals.csv"), index=False)
+    relabeled.to_csv(os.path.join(out, "relabeled-samples.csv"), index=False)
+    if not inputs_df.empty and {"PredictedLabel", "PredictedConfidence"}.issubset(inputs_df.columns):
+        avg_src = inputs_df[["Timestamp", "PredictedLabel", "PredictedConfidence"]].copy()
+        avg_rms = (
+            inputs_df[RMS_COLUMNS].mean(axis=1)
+            if set(RMS_COLUMNS) <= set(inputs_df.columns)
+            else np.nan
+        )
+        avg_src.insert(1, "AvgRMS", avg_rms)
+    else:
+        avg_src = pd.DataFrame(columns=["Timestamp", "AvgRMS", "PredictedLabel", "PredictedConfidence"])
+    avg_src.to_csv(os.path.join(out, "avgRms.csv"), index=False)
+    if write_emotions_csv:
+        snap_to_timebase(emo_df).to_csv(os.path.join(out, "Emotions.csv"), na_rep="NULL", index=False)
+    write_feature_set(session_root, model, features_dir=features_dir)
+    write_scoring_model(session_root, model, features_dir=features_dir)
+
+
+def _run_short_pass(
+    session_root: str,
+    model_key: str,
+    filtered: np.ndarray,
+    timestamps: np.ndarray,
+    post_overrides: dict,
+) -> tuple[int, int]:
+    short_model = load_model(model_key, variant="short")
+    post = short_model.postprocess.with_overrides(**post_overrides)
+    window = int(getattr(short_model, "window_samples", 250))
+    step = int(getattr(short_model, "step_samples", STEP_SAMPLES))
+    emo_df, inputs_df, rms_df, relabeled, n_win, n_null = _classify_recording(
+        short_model, filtered, timestamps, window=window, step=step, post=post
+    )
+    if n_win == 0:
+        logger.error("Recording too short for a 1.0 s short-form window")
+        return 0, 0
+    _write_feature_tree(
+        session_root,
+        EMOTIONS_SHORT_DIR,
+        short_model,
+        emo_df,
+        inputs_df,
+        rms_df,
+        relabeled,
+        write_emotions_csv=True,
+    )
+    logger.info("Short emotions with %s: %d windows, %d null", model_key, n_win, n_null)
+    return n_win, n_null
+
+
+def compute_emotions(
+    session_root: str,
+    model: str | EmotionModel | None = None,
+    *,
+    force: bool = False,
+    high_rms_threshold_uv: float | None = None,
+    high_rms_max_gap_windows: int | None = None,
+    low_confidence_threshold: float | None = None,
+    high_rms_enabled: bool | None = None,
+    low_confidence_enabled: bool | None = None,
+) -> EmotionRun | None:
+    """Compute and write the emotion outputs of a session.
+
+    ``model`` is a model key or alias (default ``standard-latest`` → 2.17.1) or a loaded model.
+    The post-processing parameters override the release defaults (decision D8). Existing outputs
+    produced by the same model are kept unless ``force`` is set. When the release ships a short
+    form, that pass is also written under ``features/emotions_short/``. Returns ``None`` when the
+    session has no usable EXG.
+    """
+    if not isinstance(model, EmotionModel):
+        model = load_model(model)
+    post_overrides = {
+        "high_rms_threshold_uv": high_rms_threshold_uv,
+        "high_rms_max_gap_windows": high_rms_max_gap_windows,
+        "low_confidence_threshold": low_confidence_threshold,
+        "high_rms_enabled": high_rms_enabled,
+        "low_confidence_enabled": low_confidence_enabled,
+    }
+    post = model.postprocess.with_overrides(**post_overrides)
+    has_short = False
+    if hasattr(model, "release"):
+        has_short = release_has_short(model.release)
+    elif model.info.release_dir is not None:
+        has_short = (model.info.release_dir / "pipeline_short.joblib").is_file()
+
+    if not force and outputs_are_current(session_root, model.info.key):
+        logger.info("Emotion outputs of %s already present, skipping", model.info.key)
+        if not os.path.isfile(os.path.join(session_root, FEATURE_SET)):
+            write_feature_set(session_root, model)
+        if not os.path.isfile(os.path.join(session_root, SCORING_MODEL)):
+            write_scoring_model(session_root, model)
+        short_windows = short_null = 0
+        if has_short and (force or not short_outputs_are_current(session_root)):
+            recording = load_exg(session_root)
+            if recording is not None and recording.data.ndim == 2 and recording.data.shape[1] == N_CHANNELS:
+                filtered, _ = prepare(recording.data, model.preprocess)
+                short_windows, short_null = _run_short_pass(
+                    session_root, model.info.key, filtered, recording.timestamps, post_overrides
+                )
+                write_sidecar(session_root, model, short=True)
+        return EmotionRun(
+            model.info.key,
+            0,
+            0,
+            0,
+            0,
+            skipped=True,
+            short_windows=short_windows,
+            short_null_windows=short_null,
+        )
+
+    recording = load_exg(session_root)
+    if recording is None:
+        return None
+    if recording.data.ndim != 2 or recording.data.shape[1] != N_CHANNELS:
+        logger.error("Expected %d EXG channels, got shape %s", N_CHANNELS, recording.data.shape)
+        return None
+
+    filtered, _ = prepare(recording.data, model.preprocess)
+    window = int(getattr(model, "window_samples", WINDOW_SAMPLES))
+    step = int(getattr(model, "step_samples", STEP_SAMPLES))
+    emo_df, inputs_df, rms_df, relabeled, n_win, n_null = _classify_recording(
+        model, filtered, recording.timestamps, window=window, step=step, post=post
+    )
+    if n_win == 0:
+        logger.error("Recording too short for a 2.0 s window")
+        return None
+
+    os.makedirs(os.path.join(session_root, "results"), exist_ok=True)
+    _write_feature_tree(
+        session_root,
+        EMOTIONS_DIR,
+        model,
+        emo_df,
+        inputs_df,
+        rms_df,
+        relabeled,
+        write_emotions_csv=False,
+    )
+    snap_to_timebase(emo_df).to_csv(os.path.join(session_root, EMOTIONS_CSV), na_rep="NULL", index=False)
+
+    short_windows = short_null = 0
+    if has_short:
+        short_windows, short_null = _run_short_pass(
+            session_root, model.info.key, filtered, recording.timestamps, post_overrides
+        )
+
+    write_sidecar(session_root, model, short=bool(has_short and short_windows))
     reasons = relabeled["RelabelReason"] if "RelabelReason" in relabeled else pd.Series(dtype=str)
     run = EmotionRun(
         model=model.info.key,
-        windows=len(all_windows),
+        windows=n_win,
         null_windows=n_null,
         relabeled_high_rms=int(reasons.astype(str).str.startswith("high_rms").sum()),
         relabeled_low_confidence=int((reasons == "low_confidence").sum()),
+        short_windows=short_windows,
+        short_null_windows=short_null,
     )
     logger.info(
         "Emotions with %s: %d windows, %d null, %d high-RMS and %d low-confidence relabels",

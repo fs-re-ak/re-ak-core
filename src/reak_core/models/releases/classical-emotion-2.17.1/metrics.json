@@ -1,0 +1,5088 @@
+{
+  "mean_accuracy": 0.48302064014168344,
+  "std_accuracy": 0.19653272317113601,
+  "mean_f1_macro": 0.3333666936156666,
+  "std_f1_macro": 0.16324035016440436,
+  "mean_accuracy_headline_21": 0.5350836595545302,
+  "std_accuracy_headline_21": 0.18076439396777932,
+  "n_folds": 32,
+  "n_headline": 26,
+  "label_classes": [
+    "NEUTRAL",
+    "HAPPINESS",
+    "ANGER",
+    "DISGUST",
+    "FEAR",
+    "SURPRISE",
+    "SADNESS",
+    "CONTEMPT"
+  ],
+  "pooled_confusion": [
+    [
+      159,
+      7,
+      28,
+      14,
+      5,
+      10,
+      6,
+      36
+    ],
+    [
+      20,
+      109,
+      1,
+      7,
+      3,
+      13,
+      5,
+      45
+    ],
+    [
+      34,
+      2,
+      129,
+      44,
+      17,
+      34,
+      13,
+      3
+    ],
+    [
+      19,
+      2,
+      36,
+      92,
+      6,
+      10,
+      10,
+      11
+    ],
+    [
+      22,
+      8,
+      30,
+      7,
+      33,
+      60,
+      25,
+      11
+    ],
+    [
+      29,
+      14,
+      55,
+      13,
+      21,
+      80,
+      15,
+      14
+    ],
+    [
+      46,
+      5,
+      24,
+      13,
+      5,
+      23,
+      67,
+      17
+    ],
+    [
+      68,
+      32,
+      13,
+      14,
+      2,
+      15,
+      6,
+      255
+    ]
+  ],
+  "per_fold": [
+    {
+      "fold_idx": 0,
+      "test_subject": "F001",
+      "accuracy": 0.8375,
+      "f1_macro": 0.8034690364075208,
+      "n_test": 80,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          2,
+          3,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          1,
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          8,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 8
+        },
+        "HAPPINESS": {
+          "precision": 1.0,
+          "recall": 0.8888888888888888,
+          "f1": 0.9411764705882353,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.6428571428571429,
+          "recall": 1.0,
+          "f1": 0.782608695652174,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.6666666666666666,
+          "recall": 0.2222222222222222,
+          "f1": 0.3333333333333333,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.5555555555555556,
+          "recall": 0.5555555555555556,
+          "f1": 0.5555555555555556,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.8,
+          "recall": 0.8888888888888888,
+          "f1": 0.8421052631578948,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.9473684210526315,
+          "recall": 1.0,
+          "f1": 0.972972972972973,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 1,
+      "test_subject": "FS002_S02",
+      "accuracy": 0.8222222222222222,
+      "f1_macro": 0.49720893141945777,
+      "n_test": 45,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          7,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9473684210526316,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ANGER": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "FEAR": {
+          "precision": 1.0,
+          "recall": 0.2222222222222222,
+          "f1": 0.3636363636363636,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.5333333333333333,
+          "recall": 0.8888888888888888,
+          "f1": 0.6666666666666667,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      }
+    },
+    {
+      "fold_idx": 2,
+      "test_subject": "FS002_S03",
+      "accuracy": 0.6666666666666666,
+      "f1_macro": 0.4329257246376812,
+      "n_test": 45,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          0,
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          7,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ANGER": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "FEAR": {
+          "precision": 0.3333333333333333,
+          "recall": 0.2222222222222222,
+          "f1": 0.26666666666666666,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.42857142857142855,
+          "recall": 0.6666666666666666,
+          "f1": 0.5217391304347826,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 1.0,
+          "recall": 0.7777777777777778,
+          "f1": 0.8750000000000001,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      }
+    },
+    {
+      "fold_idx": 3,
+      "test_subject": "FS002_S04",
+      "accuracy": 0.8,
+      "f1_macro": 0.4937865497076024,
+      "n_test": 45,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          7,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          7,
+          1,
+          1,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          0,
+          2,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.7777777777777778,
+          "recall": 0.7777777777777778,
+          "f1": 0.7777777777777778,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ANGER": {
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9473684210526316,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "FEAR": {
+          "precision": 0.7777777777777778,
+          "recall": 0.7777777777777778,
+          "f1": 0.7777777777777778,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.5714285714285714,
+          "recall": 0.4444444444444444,
+          "f1": 0.5,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9473684210526316,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      }
+    },
+    {
+      "fold_idx": 4,
+      "test_subject": "FS002_S05",
+      "accuracy": 0.6,
+      "f1_macro": 0.3857853060252441,
+      "n_test": 45,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          4,
+          0,
+          1,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          5,
+          3,
+          1,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          2,
+          2,
+          3,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9473684210526316,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ANGER": {
+          "precision": 1.0,
+          "recall": 0.4444444444444444,
+          "f1": 0.6153846153846153,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "FEAR": {
+          "precision": 0.625,
+          "recall": 0.5555555555555556,
+          "f1": 0.5882352941176471,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.25,
+          "recall": 0.2222222222222222,
+          "f1": 0.23529411764705882,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.6363636363636364,
+          "recall": 0.7777777777777778,
+          "f1": 0.7000000000000001,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      }
+    },
+    {
+      "fold_idx": 5,
+      "test_subject": "FS002_S06",
+      "accuracy": 0.2903225806451613,
+      "f1_macro": 0.14873737373737375,
+      "n_test": 31,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          3,
+          2,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          7,
+          1,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          0,
+          6,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ANGER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 3
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "FEAR": {
+          "precision": 1.0,
+          "recall": 0.1111111111111111,
+          "f1": 0.19999999999999998,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.46153846153846156,
+          "recall": 0.6666666666666666,
+          "f1": 0.5454545454545455,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.4,
+          "recall": 0.5,
+          "f1": 0.4444444444444445,
+          "support": 4
+        },
+        "CONTEMPT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      }
+    },
+    {
+      "fold_idx": 6,
+      "test_subject": "FS002_S07",
+      "accuracy": 0.4358974358974359,
+      "f1_macro": 0.27426470588235297,
+      "n_test": 39,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          2,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          3,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          4,
+          2,
+          3,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          2,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          1,
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ANGER": {
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1": 0.4,
+          "support": 6
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "FEAR": {
+          "precision": 0.5714285714285714,
+          "recall": 0.4444444444444444,
+          "f1": 0.5,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.75,
+          "recall": 0.6666666666666666,
+          "f1": 0.7058823529411765,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.625,
+          "recall": 0.5555555555555556,
+          "f1": 0.5882352941176471,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      }
+    },
+    {
+      "fold_idx": 7,
+      "test_subject": "JS001",
+      "accuracy": 0.6376811594202898,
+      "f1_macro": 0.48758349493643616,
+      "n_test": 69,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          8,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          5,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          0,
+          1,
+          2,
+          0,
+          0
+        ],
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          15
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 1.0,
+          "recall": 0.5555555555555556,
+          "f1": 0.7142857142857143,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.47058823529411764,
+          "recall": 0.8888888888888888,
+          "f1": 0.6153846153846153,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 1.0,
+          "recall": 0.5555555555555556,
+          "f1": 0.7142857142857143,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "SURPRISE": {
+          "precision": 0.5,
+          "recall": 0.2222222222222222,
+          "f1": 0.30769230769230765,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.7894736842105263,
+          "recall": 1.0,
+          "f1": 0.8823529411764706,
+          "support": 15
+        }
+      }
+    },
+    {
+      "fold_idx": 8,
+      "test_subject": "MB001",
+      "accuracy": 0.43902439024390244,
+      "f1_macro": 0.22767857142857145,
+      "n_test": 41,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          5,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.8333333333333334,
+          "recall": 0.5555555555555556,
+          "f1": 0.6666666666666667,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ANGER": {
+          "precision": 0.4666666666666667,
+          "recall": 0.7777777777777778,
+          "f1": 0.5833333333333334,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.5,
+          "recall": 0.6666666666666666,
+          "f1": 0.5714285714285715,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 5
+        },
+        "CONTEMPT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      }
+    },
+    {
+      "fold_idx": 9,
+      "test_subject": "P001",
+      "accuracy": 0.6125,
+      "f1_macro": 0.5313116804506124,
+      "n_test": 80,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          8,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          4,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          2,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          12
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 1.0,
+          "recall": 0.7777777777777778,
+          "f1": 0.8750000000000001,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.8,
+          "recall": 0.8888888888888888,
+          "f1": 0.8421052631578948,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 1.0,
+          "recall": 0.4444444444444444,
+          "f1": 0.6153846153846153,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 8
+        },
+        "SADNESS": {
+          "precision": 0.375,
+          "recall": 1.0,
+          "f1": 0.5454545454545454,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.75,
+          "recall": 0.6666666666666666,
+          "f1": 0.7058823529411765,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 10,
+      "test_subject": "P002",
+      "accuracy": 0.20833333333333334,
+      "f1_macro": 0.1497153209109731,
+      "n_test": 72,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          1,
+          0,
+          1,
+          1,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          8,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          0,
+          3,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          2,
+          4,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          0,
+          4,
+          2,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          11,
+          3,
+          0
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.3333333333333333,
+          "recall": 0.1111111111111111,
+          "f1": 0.16666666666666666,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "DISGUST": {
+          "precision": 0.5333333333333333,
+          "recall": 0.8888888888888888,
+          "f1": 0.6666666666666667,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "SURPRISE": {
+          "precision": 0.12121212121212122,
+          "recall": 0.4444444444444444,
+          "f1": 0.19047619047619047,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.14285714285714285,
+          "recall": 0.2222222222222222,
+          "f1": 0.17391304347826086,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 15
+        }
+      }
+    },
+    {
+      "fold_idx": 11,
+      "test_subject": "p003",
+      "accuracy": 0.3466666666666667,
+      "f1_macro": 0.3308053118908382,
+      "n_test": 75,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          1,
+          3,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          2,
+          4,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          11,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.7142857142857143,
+          "recall": 0.5555555555555556,
+          "f1": 0.6250000000000001,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.26666666666666666,
+          "recall": 0.4444444444444444,
+          "f1": 0.33333333333333337,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9473684210526316,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.3333333333333333,
+          "recall": 0.16666666666666666,
+          "f1": 0.2222222222222222,
+          "support": 6
+        },
+        "CONTEMPT": {
+          "precision": 0.7777777777777778,
+          "recall": 0.3888888888888889,
+          "f1": 0.5185185185185185,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 12,
+      "test_subject": "P005",
+      "accuracy": 0.5263157894736842,
+      "f1_macro": 0.32142408245349424,
+      "n_test": 57,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          2,
+          0,
+          5,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.875,
+          "recall": 0.7777777777777778,
+          "f1": 0.823529411764706,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.5555555555555556,
+          "recall": 0.5555555555555556,
+          "f1": 0.5555555555555556,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 4
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 5
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 4
+        },
+        "CONTEMPT": {
+          "precision": 0.9,
+          "recall": 0.5625,
+          "f1": 0.6923076923076923,
+          "support": 16
+        }
+      }
+    },
+    {
+      "fold_idx": 13,
+      "test_subject": "P006",
+      "accuracy": 0.21428571428571427,
+      "f1_macro": 0.1576516793066089,
+      "n_test": 70,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          1,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.14516129032258066,
+          "recall": 1.0,
+          "f1": 0.2535211267605634,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.5,
+          "recall": 0.2222222222222222,
+          "f1": 0.30769230769230765,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 1.0,
+          "recall": 0.1111111111111111,
+          "f1": 0.19999999999999998,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "SURPRISE": {
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "CONTEMPT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 13
+        }
+      }
+    },
+    {
+      "fold_idx": 14,
+      "test_subject": "P010",
+      "accuracy": 0.4444444444444444,
+      "f1_macro": 0.3665302963290579,
+      "n_test": 72,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3,
+          0,
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          2,
+          0,
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          4,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          1,
+          2,
+          2,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          2,
+          14
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 1.0,
+          "recall": 0.5555555555555556,
+          "f1": 0.7142857142857143,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9473684210526316,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "DISGUST": {
+          "precision": 0.25,
+          "recall": 0.2222222222222222,
+          "f1": 0.23529411764705882,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 5
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.2,
+          "recall": 0.2857142857142857,
+          "f1": 0.23529411764705882,
+          "support": 7
+        },
+        "CONTEMPT": {
+          "precision": 0.8235294117647058,
+          "recall": 0.7777777777777778,
+          "f1": 0.7999999999999999,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 15,
+      "test_subject": "P011",
+      "accuracy": 0.56,
+      "f1_macro": 0.4535345089692916,
+      "n_test": 50,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          4,
+          0,
+          2,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.5294117647058824,
+          "recall": 1.0,
+          "f1": 0.6923076923076924,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.6153846153846154,
+          "recall": 0.8888888888888888,
+          "f1": 0.7272727272727274,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 8
+        },
+        "DISGUST": {
+          "precision": 0.42857142857142855,
+          "recall": 1.0,
+          "f1": 0.6,
+          "support": 3
+        },
+        "FEAR": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 3
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "CONTEMPT": {
+          "precision": 1.0,
+          "recall": 0.4375,
+          "f1": 0.6086956521739131,
+          "support": 16
+        }
+      }
+    },
+    {
+      "fold_idx": 16,
+      "test_subject": "P012",
+      "accuracy": 0.4626865671641791,
+      "f1_macro": 0.3672844944429384,
+      "n_test": 67,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          2,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          3,
+          0,
+          2,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          5,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          5,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          16
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.6666666666666666,
+          "recall": 0.4,
+          "f1": 0.5,
+          "support": 5
+        },
+        "HAPPINESS": {
+          "precision": 0.7,
+          "recall": 1.0,
+          "f1": 0.8235294117647058,
+          "support": 7
+        },
+        "ANGER": {
+          "precision": 0.09090909090909091,
+          "recall": 0.2222222222222222,
+          "f1": 0.1290322580645161,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.5,
+          "recall": 0.375,
+          "f1": 0.42857142857142855,
+          "support": 8
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "SURPRISE": {
+          "precision": 0.14285714285714285,
+          "recall": 0.14285714285714285,
+          "f1": 0.14285714285714285,
+          "support": 7
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 7
+        },
+        "CONTEMPT": {
+          "precision": 0.9411764705882353,
+          "recall": 0.8888888888888888,
+          "f1": 0.9142857142857143,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 17,
+      "test_subject": "P014",
+      "accuracy": 0.6567164179104478,
+      "f1_macro": 0.5842972107871489,
+      "n_test": 67,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          4,
+          0,
+          4,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          1,
+          0,
+          5,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          0,
+          7,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          5,
+          2,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.5714285714285714,
+          "recall": 0.4444444444444444,
+          "f1": 0.5,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "support": 6
+        },
+        "ANGER": {
+          "precision": 0.3125,
+          "recall": 0.625,
+          "f1": 0.4166666666666667,
+          "support": 8
+        },
+        "DISGUST": {
+          "precision": 0.5,
+          "recall": 0.6666666666666666,
+          "f1": 0.5714285714285715,
+          "support": 3
+        },
+        "FEAR": {
+          "precision": 0.5,
+          "recall": 0.8,
+          "f1": 0.6153846153846154,
+          "support": 5
+        },
+        "SURPRISE": {
+          "precision": 0.875,
+          "recall": 0.7777777777777778,
+          "f1": 0.823529411764706,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9473684210526316,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 18,
+      "test_subject": "P015",
+      "accuracy": 0.6451612903225806,
+      "f1_macro": 0.5090068922305764,
+      "n_test": 62,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          6,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9
+        ],
+        [
+          0,
+          0,
+          6,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          14
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.8571428571428571,
+          "recall": 0.6666666666666666,
+          "f1": 0.75,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.6,
+          "recall": 0.6666666666666666,
+          "f1": 0.631578947368421,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571428571428571,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "SURPRISE": {
+          "precision": 0.5714285714285714,
+          "recall": 0.6666666666666666,
+          "f1": 0.6153846153846153,
+          "support": 6
+        },
+        "SADNESS": {
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "support": 3
+        },
+        "CONTEMPT": {
+          "precision": 0.6086956521739131,
+          "recall": 0.875,
+          "f1": 0.717948717948718,
+          "support": 16
+        }
+      }
+    },
+    {
+      "fold_idx": 19,
+      "test_subject": "P016",
+      "accuracy": 0.5416666666666666,
+      "f1_macro": 0.39805249897161665,
+      "n_test": 72,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          2,
+          6,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          4,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          8,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          3,
+          0,
+          0,
+          0,
+          0,
+          14
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 1.0,
+          "recall": 0.2222222222222222,
+          "f1": 0.3636363636363636,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.5294117647058824,
+          "recall": 1.0,
+          "f1": 0.6923076923076924,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.16,
+          "recall": 0.4444444444444444,
+          "f1": 0.23529411764705882,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.6923076923076923,
+          "recall": 1.0,
+          "f1": 0.8181818181818181,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "SURPRISE": {
+          "precision": 1.0,
+          "recall": 0.1111111111111111,
+          "f1": 0.19999999999999998,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 7
+        },
+        "CONTEMPT": {
+          "precision": 1.0,
+          "recall": 0.7777777777777778,
+          "f1": 0.8750000000000001,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 20,
+      "test_subject": "P017",
+      "accuracy": 0.48148148148148145,
+      "f1_macro": 0.3742871671933457,
+      "n_test": 81,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          7,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          8,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          2,
+          0,
+          0,
+          4,
+          1
+        ],
+        [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          0,
+          0,
+          8,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          3,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.7777777777777778,
+          "recall": 0.7777777777777778,
+          "f1": 0.7777777777777778,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.6153846153846154,
+          "recall": 0.8888888888888888,
+          "f1": 0.7272727272727274,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.08333333333333333,
+          "recall": 0.1111111111111111,
+          "f1": 0.09523809523809525,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.14285714285714285,
+          "recall": 0.2222222222222222,
+          "f1": 0.17391304347826086,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.23076923076923078,
+          "recall": 0.3333333333333333,
+          "f1": 0.27272727272727276,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9473684210526316,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 21,
+      "test_subject": "P019",
+      "accuracy": 0.39705882352941174,
+      "f1_macro": 0.316763220439691,
+      "n_test": 68,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7
+        ],
+        [
+          2,
+          0,
+          2,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          8,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          1,
+          5,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          2,
+          0,
+          1,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "f1": 0.25,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 7
+        },
+        "ANGER": {
+          "precision": 0.25,
+          "recall": 0.2857142857142857,
+          "f1": 0.26666666666666666,
+          "support": 7
+        },
+        "DISGUST": {
+          "precision": 1.0,
+          "recall": 0.8888888888888888,
+          "f1": 0.9411764705882353,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.5,
+          "recall": 0.1111111111111111,
+          "f1": 0.1818181818181818,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.4,
+          "recall": 0.5,
+          "f1": 0.4444444444444445,
+          "support": 8
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "CONTEMPT": {
+          "precision": 0.4090909090909091,
+          "recall": 0.5,
+          "f1": 0.45,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 22,
+      "test_subject": "P020",
+      "accuracy": 0.32727272727272727,
+      "f1_macro": 0.2039855072463768,
+      "n_test": 55,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9
+        ],
+        [
+          0,
+          0,
+          3,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1,
+          1,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          13
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1": 0.4,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.125,
+          "recall": 0.25,
+          "f1": 0.16666666666666666,
+          "support": 4
+        },
+        "FEAR": {
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5,
+          "support": 2
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 7
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "CONTEMPT": {
+          "precision": 0.41935483870967744,
+          "recall": 0.8666666666666667,
+          "f1": 0.5652173913043478,
+          "support": 15
+        }
+      }
+    },
+    {
+      "fold_idx": 23,
+      "test_subject": "P021",
+      "accuracy": 0.4189189189189189,
+      "f1_macro": 0.30154450812345546,
+      "n_test": 74,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          5,
+          1,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          1,
+          0,
+          5,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          0,
+          3,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          7,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          17
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.08333333333333333,
+          "recall": 0.14285714285714285,
+          "f1": 0.10526315789473685,
+          "support": 7
+        },
+        "DISGUST": {
+          "precision": 0.25,
+          "recall": 0.1111111111111111,
+          "f1": 0.15384615384615383,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 8
+        },
+        "SURPRISE": {
+          "precision": 0.1111111111111111,
+          "recall": 0.5,
+          "f1": 0.1818181818181818,
+          "support": 6
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 8
+        },
+        "CONTEMPT": {
+          "precision": 1.0,
+          "recall": 0.9444444444444444,
+          "f1": 0.9714285714285714,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 24,
+      "test_subject": "TB001",
+      "accuracy": 0.6875,
+      "f1_macro": 0.4583200425305688,
+      "n_test": 64,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4
+        ],
+        [
+          4,
+          0,
+          3,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          0,
+          1,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.6923076923076923,
+          "recall": 1.0,
+          "f1": 0.8181818181818181,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.5555555555555556,
+          "recall": 0.5555555555555556,
+          "f1": 0.5555555555555556,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 1.0,
+          "recall": 0.375,
+          "f1": 0.5454545454545454,
+          "support": 8
+        },
+        "DISGUST": {
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9473684210526316,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "CONTEMPT": {
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 25,
+      "test_subject": "FS004",
+      "accuracy": 0.8518518518518519,
+      "f1_macro": 0.115,
+      "n_test": 27,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          23,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ANGER": {
+          "precision": 1.0,
+          "recall": 0.8518518518518519,
+          "f1": 0.92,
+          "support": 27
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "CONTEMPT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      }
+    },
+    {
+      "fold_idx": 26,
+      "test_subject": "P004",
+      "accuracy": 0.171875,
+      "f1_macro": 0.10176282051282051,
+      "n_test": 64,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          2,
+          0,
+          2,
+          5,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          6,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          2,
+          5,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          11,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "train_excluded": true,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.6666666666666666,
+          "recall": 0.2222222222222222,
+          "f1": 0.3333333333333333,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 7
+        },
+        "ANGER": {
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "f1": 0.25,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.13043478260869565,
+          "recall": 1.0,
+          "f1": 0.23076923076923078,
+          "support": 6
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 8
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "CONTEMPT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 27,
+      "test_subject": "P007",
+      "accuracy": 0.24691358024691357,
+      "f1_macro": 0.20842679316144788,
+      "n_test": 81,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          1,
+          1,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          4,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          6,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          3,
+          1,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1,
+          0,
+          1,
+          3,
+          1,
+          0
+        ],
+        [
+          4,
+          0,
+          2,
+          1,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          10,
+          0,
+          3,
+          0,
+          0,
+          2,
+          0,
+          3
+        ]
+      ],
+      "train_excluded": true,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.17857142857142858,
+          "recall": 0.5555555555555556,
+          "f1": 0.2702702702702703,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 1.0,
+          "recall": 0.1111111111111111,
+          "f1": 0.19999999999999998,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.24,
+          "recall": 0.6666666666666666,
+          "f1": 0.3529411764705882,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.21428571428571427,
+          "recall": 0.3333333333333333,
+          "f1": 0.2608695652173913,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.6666666666666666,
+          "recall": 0.2222222222222222,
+          "f1": 0.3333333333333333,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.5,
+          "recall": 0.16666666666666666,
+          "f1": 0.25,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 28,
+      "test_subject": "P008",
+      "accuracy": 0.2571428571428571,
+      "f1_macro": 0.08647450110864746,
+      "n_test": 70,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ],
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4
+        ],
+        [
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          15
+        ]
+      ],
+      "train_excluded": true,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.09375,
+          "recall": 0.3333333333333333,
+          "f1": 0.14634146341463417,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "ANGER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 4
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.40540540540540543,
+          "recall": 0.8333333333333334,
+          "f1": 0.5454545454545455,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 29,
+      "test_subject": "P009",
+      "accuracy": 0.29310344827586204,
+      "f1_macro": 0.23357124901242549,
+      "n_test": 58,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          3,
+          0,
+          1,
+          1,
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          0,
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1,
+          1,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          2
+        ]
+      ],
+      "train_excluded": true,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.21428571428571427,
+          "recall": 1.0,
+          "f1": 0.35294117647058826,
+          "support": 6
+        },
+        "HAPPINESS": {
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.5,
+          "recall": 0.125,
+          "f1": 0.2,
+          "support": 8
+        },
+        "DISGUST": {
+          "precision": 0.5,
+          "recall": 0.14285714285714285,
+          "f1": 0.22222222222222224,
+          "support": 7
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 3
+        },
+        "SURPRISE": {
+          "precision": 0.21052631578947367,
+          "recall": 0.5714285714285714,
+          "f1": 0.3076923076923077,
+          "support": 7
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "CONTEMPT": {
+          "precision": 1.0,
+          "recall": 0.16666666666666666,
+          "f1": 0.2857142857142857,
+          "support": 12
+        }
+      }
+    },
+    {
+      "fold_idx": 30,
+      "test_subject": "P013",
+      "accuracy": 0.28378378378378377,
+      "f1_macro": 0.15208333333333335,
+      "n_test": 74,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9
+        ],
+        [
+          0,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8
+        ],
+        [
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          6
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          15
+        ]
+      ],
+      "train_excluded": true,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "support": 9
+        },
+        "ANGER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 3
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 8
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 9
+        },
+        "CONTEMPT": {
+          "precision": 0.2777777777777778,
+          "recall": 0.8333333333333334,
+          "f1": 0.4166666666666667,
+          "support": 18
+        }
+      }
+    },
+    {
+      "fold_idx": 31,
+      "test_subject": "P018",
+      "accuracy": 0.2916666666666667,
+      "f1_macro": 0.19446138211382114,
+      "n_test": 72,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          0,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          1,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0,
+          3,
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          9,
+          5,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1
+        ]
+      ],
+      "train_excluded": true,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.28125,
+          "recall": 1.0,
+          "f1": 0.43902439024390244,
+          "support": 9
+        },
+        "HAPPINESS": {
+          "precision": 0.4375,
+          "recall": 0.875,
+          "f1": 0.5833333333333334,
+          "support": 8
+        },
+        "ANGER": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 8
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 7
+        },
+        "FEAR": {
+          "precision": 0.16666666666666666,
+          "recall": 0.3333333333333333,
+          "f1": 0.2222222222222222,
+          "support": 9
+        },
+        "SURPRISE": {
+          "precision": 0.5,
+          "recall": 0.125,
+          "f1": 0.2,
+          "support": 8
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "CONTEMPT": {
+          "precision": 1.0,
+          "recall": 0.058823529411764705,
+          "f1": 0.1111111111111111,
+          "support": 17
+        }
+      }
+    }
+  ],
+  "exclude_pids": [
+    "P004",
+    "P007",
+    "P008",
+    "P009",
+    "P013",
+    "P018"
+  ],
+  "suppress_fear": false,
+  "feature_set": "extended_nm_a_rmsunit",
+  "sample_policy": "2.17.0 keep NEUTRAL+ANGER+CONTEMPT; other non-NEUTRAL \u2265 Q3; +FS004 ANGER_LOW remapped to ANGER",
+  "neutral_q2_mean_rms": 3.5468935244832465,
+  "neutral_q3_mean_rms": 4.743484912527945,
+  "protocol": "2.17.1 dual (normal 2s + short 1s); FS004 ANGER_LOW\u2192ANGER; 2.16.1 Neutral Auto + RMS enable gate (under \u2192 Neutral, tunable)",
+  "base_version": "2.16.1",
+  "classifier_base": "2.17.1",
+  "version": "2.17.1",
+  "variants": {
+    "normal": {
+      "window_samples": 500,
+      "window_seconds": 2.0
+    },
+    "short": {
+      "window_samples": 250,
+      "window_seconds": 1.0
+    }
+  },
+  "neutral_power_auto": {
+    "enabled": true,
+    "max_iters": 1,
+    "offset_mode": "any",
+    "algorithm_version": "rms_baseline_auto_v1",
+    "neutral_source": "predicted",
+    "ref_file": "eq_reference_neutral.json"
+  },
+  "rms_enable_thresholds": {
+    "NEUTRAL": 0.0,
+    "HAPPINESS": 9.762410163879395,
+    "ANGER": 4.743484912527945,
+    "DISGUST": 8.700473070144653,
+    "FEAR": 9.205404281616211,
+    "SURPRISE": 7.987946033477783,
+    "SADNESS": 7.37066113948822,
+    "CONTEMPT": 4.743484912527945
+  },
+  "rms_enable_policy": "emotion_q1_except_anger_contempt_use_neutral_q3",
+  "rms_under_gate_labels": {},
+  "runtime_tunable_gates": true,
+  "train_counts": {
+    "n_label_match_after_disconnect": 2083,
+    "n_wideband_missing": 9,
+    "n_after_coverage_rail": 2029,
+    "exclude_subjects": [
+      "P004",
+      "P007",
+      "P008",
+      "P009",
+      "P013",
+      "P018"
+    ],
+    "neutral_q2_mean_rms": 3.5468935244832465,
+    "neutral_q3_mean_rms": 4.743484912527945,
+    "n_neutral_for_q": 214,
+    "n_neutral_kept": 265,
+    "n_dropped_anger_below_q2": 0,
+    "n_dropped_contempt_below_q3": 0,
+    "n_dropped_other_below_q3": 84,
+    "n_after_rms_floor": 1972,
+    "sample_policy": "2.17.0 keep NEUTRAL+ANGER+CONTEMPT; other non-NEUTRAL \u2265 Q3; +FS004 ANGER_LOW remapped to ANGER",
+    "class_before_floor": {
+      "ANGER": 249,
+      "CONTEMPT": 405,
+      "DISGUST": 196,
+      "FEAR": 210,
+      "HAPPINESS": 207,
+      "NEUTRAL": 265,
+      "SADNESS": 240,
+      "SURPRISE": 257
+    },
+    "class_after_floor": {
+      "ANGER": 276,
+      "CONTEMPT": 405,
+      "DISGUST": 186,
+      "FEAR": 196,
+      "HAPPINESS": 203,
+      "NEUTRAL": 265,
+      "SADNESS": 200,
+      "SURPRISE": 241
+    },
+    "fs002_sessions": [
+      "HERMES_FS002_S02_20261118",
+      "HERMES_FS002_S03_20261118",
+      "HERMES_FS002_S04_20261118",
+      "HERMES_FS002_S05_20261118",
+      "HERMES_FS002_S06_20261118",
+      "HERMES_FS002_S07_20261118"
+    ],
+    "mb001_sessions": [
+      "HERMES_MB001_S01_20261125"
+    ],
+    "skipped_pids": [
+      "FS003_S01"
+    ],
+    "fs004_anger_low_inject": {
+      "n": 27,
+      "sessions": [
+        "HERMES_FS004_S01_20261208",
+        "HERMES_FS004_S02_20261208",
+        "HERMES_FS004_S03_20261208"
+      ],
+      "participant_id": "FS004",
+      "label": "ANGER",
+      "mean_rms_mean": 3.6791383407727154,
+      "mean_rms_min": 2.4374644886729273,
+      "mean_rms_max": 5.11868492348096
+    },
+    "n_base_217": 1945,
+    "n_dropped_base_fs004_overlap": 0
+  },
+  "train_counts_short": {
+    "n_label_match_after_disconnect": 2083,
+    "n_wideband_missing": 9,
+    "n_after_coverage_rail": 2029,
+    "exclude_subjects": [
+      "P004",
+      "P007",
+      "P008",
+      "P009",
+      "P013",
+      "P018"
+    ],
+    "neutral_q2_mean_rms": 3.5468935244832465,
+    "neutral_q3_mean_rms": 4.743484912527945,
+    "n_neutral_for_q": 214,
+    "n_neutral_kept": 265,
+    "n_dropped_anger_below_q2": 0,
+    "n_dropped_contempt_below_q3": 0,
+    "n_dropped_other_below_q3": 84,
+    "n_after_rms_floor": 3944,
+    "sample_policy": "2.17.0 keep NEUTRAL+ANGER+CONTEMPT; other non-NEUTRAL \u2265 Q3; split to 1s non-overlapping; +FS004 ANGER_LOW\u2192ANGER 1s",
+    "class_before_floor": {
+      "ANGER": 249,
+      "CONTEMPT": 405,
+      "DISGUST": 196,
+      "FEAR": 210,
+      "HAPPINESS": 207,
+      "NEUTRAL": 265,
+      "SADNESS": 240,
+      "SURPRISE": 257
+    },
+    "class_after_floor": {
+      "ANGER": 552,
+      "CONTEMPT": 810,
+      "DISGUST": 372,
+      "FEAR": 392,
+      "HAPPINESS": 406,
+      "NEUTRAL": 530,
+      "SADNESS": 400,
+      "SURPRISE": 482
+    },
+    "fs002_sessions": [
+      "HERMES_FS002_S02_20261118",
+      "HERMES_FS002_S03_20261118",
+      "HERMES_FS002_S04_20261118",
+      "HERMES_FS002_S05_20261118",
+      "HERMES_FS002_S06_20261118",
+      "HERMES_FS002_S07_20261118"
+    ],
+    "mb001_sessions": [
+      "HERMES_MB001_S01_20261125"
+    ],
+    "skipped_pids": [
+      "FS003_S01"
+    ],
+    "window_samples": 250,
+    "window_seconds": 1.0,
+    "fs004_anger_low_inject": {
+      "n": 54,
+      "sessions": [
+        "HERMES_FS004_S01_20261208",
+        "HERMES_FS004_S02_20261208",
+        "HERMES_FS004_S03_20261208"
+      ],
+      "participant_id": "FS004",
+      "label": "ANGER",
+      "mean_rms_mean": 3.6642356919084023,
+      "mean_rms_min": 2.2965797933560284,
+      "mean_rms_max": 5.851621195289276,
+      "window_samples": 250
+    },
+    "n_base_1s_from_217": 3890
+  },
+  "metrics_short": {
+    "mean_accuracy": 0.4901203006346081,
+    "mean_accuracy_headline_21": 0.5433500846810227,
+    "n_folds": 32
+  },
+  "summary": {
+    "exclude_pids": [
+      "P004",
+      "P007",
+      "P008",
+      "P009",
+      "P013",
+      "P018"
+    ],
+    "neutral_q2_mean_rms": 3.5468935244832465,
+    "neutral_q3_mean_rms": 4.743484912527945,
+    "n_windows": 1972,
+    "n_subjects": 32,
+    "n_included": 26,
+    "counts": {
+      "n_label_match_after_disconnect": 2083,
+      "n_wideband_missing": 9,
+      "n_after_coverage_rail": 2029,
+      "exclude_subjects": [
+        "P004",
+        "P007",
+        "P008",
+        "P009",
+        "P013",
+        "P018"
+      ],
+      "neutral_q2_mean_rms": 3.5468935244832465,
+      "neutral_q3_mean_rms": 4.743484912527945,
+      "n_neutral_for_q": 214,
+      "n_neutral_kept": 265,
+      "n_dropped_anger_below_q2": 0,
+      "n_dropped_contempt_below_q3": 0,
+      "n_dropped_other_below_q3": 84,
+      "n_after_rms_floor": 1972,
+      "sample_policy": "2.17.0 keep NEUTRAL+ANGER+CONTEMPT; other non-NEUTRAL \u2265 Q3; +FS004 ANGER_LOW remapped to ANGER",
+      "class_before_floor": {
+        "ANGER": 249,
+        "CONTEMPT": 405,
+        "DISGUST": 196,
+        "FEAR": 210,
+        "HAPPINESS": 207,
+        "NEUTRAL": 265,
+        "SADNESS": 240,
+        "SURPRISE": 257
+      },
+      "class_after_floor": {
+        "ANGER": 276,
+        "CONTEMPT": 405,
+        "DISGUST": 186,
+        "FEAR": 196,
+        "HAPPINESS": 203,
+        "NEUTRAL": 265,
+        "SADNESS": 200,
+        "SURPRISE": 241
+      },
+      "fs002_sessions": [
+        "HERMES_FS002_S02_20261118",
+        "HERMES_FS002_S03_20261118",
+        "HERMES_FS002_S04_20261118",
+        "HERMES_FS002_S05_20261118",
+        "HERMES_FS002_S06_20261118",
+        "HERMES_FS002_S07_20261118"
+      ],
+      "mb001_sessions": [
+        "HERMES_MB001_S01_20261125"
+      ],
+      "skipped_pids": [
+        "FS003_S01"
+      ],
+      "fs004_anger_low_inject": {
+        "n": 27,
+        "sessions": [
+          "HERMES_FS004_S01_20261208",
+          "HERMES_FS004_S02_20261208",
+          "HERMES_FS004_S03_20261208"
+        ],
+        "participant_id": "FS004",
+        "label": "ANGER",
+        "mean_rms_mean": 3.6791383407727154,
+        "mean_rms_min": 2.4374644886729273,
+        "mean_rms_max": 5.11868492348096
+      },
+      "n_base_217": 1945,
+      "n_dropped_base_fs004_overlap": 0
+    },
+    "fs004_loso_fold": {
+      "fold_idx": 25,
+      "test_subject": "FS004",
+      "accuracy": 0.8518518518518519,
+      "f1_macro": 0.115,
+      "n_test": 27,
+      "latency_median_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          23,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "train_excluded": false,
+      "per_class": {
+        "NEUTRAL": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "HAPPINESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ANGER": {
+          "precision": 1.0,
+          "recall": 0.8518518518518519,
+          "f1": 0.92,
+          "support": 27
+        },
+        "DISGUST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "FEAR": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "SURPRISE": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "SADNESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "CONTEMPT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      }
+    },
+    "candidate": {
+      "label": "2.17.1 + FS004 ANGER_LOW\u2192ANGER",
+      "feature_set": "extended_nm_a_rmsunit",
+      "suppress_fear": false,
+      "mean_acc_all": 0.48302064014168344,
+      "mean_acc_headline": 0.5350836595545302,
+      "n_folds": 32,
+      "n_headline": 26
+    },
+    "production_alias_unchanged": false,
+    "released": true,
+    "release_dir": "releases\\classical-emotion\\2.17.1",
+    "production_alias": "classical-emotion:2.17.1",
+    "runtime": "2.16.1 Auto + RMS gates (under\u2192Neutral, tunable)"
+  },
+  "note": "Dual package: pipeline.joblib (2s) + pipeline_short.joblib (1s). Load short via Predictor.from_release_dir(..., variant='short')."
+}

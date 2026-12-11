@@ -28,9 +28,13 @@ from reak_core.models import (
 
 
 def test_default_model_and_aliases():
-    assert resolve_key(None) == DEFAULT_MODEL == "classical-emotion-2.17.0"
-    assert resolve_key("standard-latest") == "classical-emotion-2.17.0"
+    assert resolve_key(None) == DEFAULT_MODEL == "classical-emotion-2.17.1"
+    assert resolve_key("standard-latest") == "classical-emotion-2.17.1"
     assert resolve_key("classical-emotion") == "classical-emotion-2.5.0"
+    short = load_model("classical-emotion-2.17.1", variant="short")
+    assert short.variant == "short" and short.window_samples == 250 and short.step_samples == 125
+    normal = load_model("classical-emotion-2.17.1")
+    assert getattr(normal, "variant", "normal") == "normal" and normal.window_samples == 500
     assert {
         "classical-emotion-2.5.0",
         "classical-emotion-2.6.0",
@@ -47,6 +51,7 @@ def test_default_model_and_aliases():
         "classical-emotion-2.16.3",
         "classical-emotion-2.16.4",
         "classical-emotion-2.17.0",
+        "classical-emotion-2.17.1",
     } <= set(available_models())
 
 
@@ -68,6 +73,7 @@ def test_default_model_and_aliases():
         "classical-emotion-2.16.3",
         "classical-emotion-2.16.4",
         "classical-emotion-2.17.0",
+        "classical-emotion-2.17.1",
     ],
 )
 def test_releases_verify_and_declare_sklearn(key):
@@ -101,6 +107,7 @@ def test_release_preprocessing_and_postprocessing():
     m2163 = load_model("classical-emotion-2.16.3")
     m2164 = load_model("classical-emotion-2.16.4")
     m217 = load_model("classical-emotion-2.17.0")
+    m2171 = load_model("classical-emotion-2.17.1")
     assert (m25.preprocess.bandpass_low, m25.preprocess.bandpass_high, m25.preprocess.notch_hz) == (15.0, 40.0, None)
     assert (m26.preprocess.bandpass_low, m26.preprocess.bandpass_high, m26.preprocess.notch_hz) == (20.0, 110.0, 60.0)
     assert (m27.preprocess.bandpass_low, m27.preprocess.bandpass_high, m27.preprocess.notch_hz) == (20.0, 110.0, 60.0)
@@ -156,6 +163,11 @@ def test_release_preprocessing_and_postprocessing():
         110.0,
         60.0,
     )
+    assert (m2171.preprocess.bandpass_low, m2171.preprocess.bandpass_high, m2171.preprocess.notch_hz) == (
+        20.0,
+        110.0,
+        60.0,
+    )
     assert not m25.postprocess.one_hot and m25.postprocess.low_confidence_enabled
     assert m26.postprocess.one_hot and not m26.postprocess.low_confidence_enabled
     assert m27.postprocess.one_hot and not m27.postprocess.low_confidence_enabled
@@ -171,6 +183,7 @@ def test_release_preprocessing_and_postprocessing():
     assert m2163.postprocess.one_hot and not m2163.postprocess.low_confidence_enabled
     assert m2164.postprocess.one_hot and not m2164.postprocess.low_confidence_enabled
     assert m217.postprocess.one_hot and not m217.postprocess.low_confidence_enabled
+    assert m2171.postprocess.one_hot and not m2171.postprocess.low_confidence_enabled
     assert m25.postprocess.high_rms_threshold_uv == m26.postprocess.high_rms_threshold_uv == 200.0
     assert m27.postprocess.high_rms_threshold_uv == m28.postprocess.high_rms_threshold_uv == 200.0
     assert m29.postprocess.high_rms_threshold_uv == m210.postprocess.high_rms_threshold_uv == 200.0
@@ -178,7 +191,7 @@ def test_release_preprocessing_and_postprocessing():
     assert m213.postprocess.high_rms_threshold_uv == m214.postprocess.high_rms_threshold_uv == 200.0
     assert m215.postprocess.high_rms_threshold_uv == m216.postprocess.high_rms_threshold_uv == 200.0
     assert m2163.postprocess.high_rms_threshold_uv == m2164.postprocess.high_rms_threshold_uv == 200.0
-    assert m217.postprocess.high_rms_threshold_uv == 200.0
+    assert m217.postprocess.high_rms_threshold_uv == m2171.postprocess.high_rms_threshold_uv == 200.0
     assert m27.info.feature_set == "extended_nm_a_rmsunit" and len(m27.feature_columns) == 19
     assert m28.info.feature_set == "extended_nm_a_floor" and len(m28.feature_columns) == 27
     assert m29.info.feature_set == "session_neutral_log_rms" and len(m29.feature_columns) == 25
@@ -192,18 +205,22 @@ def test_release_preprocessing_and_postprocessing():
     assert m2163.info.feature_set == "extended_nm_a_rmsunit" and len(m2163.feature_columns) == 19
     assert m2164.info.feature_set == "extended_nm_a_rmsunit" and len(m2164.feature_columns) == 19
     assert m217.info.feature_set == "extended_nm_a_rmsunit" and len(m217.feature_columns) == 19
+    assert m2171.info.feature_set == "extended_nm_a_rmsunit" and len(m2171.feature_columns) == 19
     assert m29.amplitude_calibration == m210.amplitude_calibration == "session_neutral_p20"
     assert m211.amplitude_calibration == m212.amplitude_calibration == "none"
     assert m213.amplitude_calibration == m214.amplitude_calibration == "none"
     assert m215.amplitude_calibration == "none"
     assert m216.amplitude_calibration == m2163.amplitude_calibration == "neutral_power_auto"
     assert m2164.amplitude_calibration == "neutral_power_auto"
-    assert m217.amplitude_calibration == "neutral_power_auto"
+    assert m217.amplitude_calibration == m2171.amplitude_calibration == "neutral_power_auto"
     assert m2164.get_rms_enable_thresholds()
     assert m2163.get_rms_enable_thresholds() == {}
     assert m217.get_default_rms_enable_thresholds()
     assert m217.get_rms_enable_thresholds()["ANGER"] == m217.get_default_rms_enable_thresholds()["ANGER"]
     assert m217.get_rms_under_gate_labels() == {}
+    assert m2171.get_default_rms_enable_thresholds()
+    assert m2171.get_rms_enable_thresholds()["ANGER"] == m2171.get_default_rms_enable_thresholds()["ANGER"]
+    assert m2171.get_rms_under_gate_labels() == {}
 
 
 def test_interpolation_only_bridges_channels_with_valid_samples():
@@ -233,7 +250,7 @@ def _run(session_copy, case, model, **kwargs):
 
 def test_outputs_and_schema(session_copy):
     root, run = _run(session_copy, "baseline", None)
-    assert run.model == "classical-emotion-2.17.0" and run.windows == 297 and run.null_windows == 0
+    assert run.model == "classical-emotion-2.17.1" and run.windows == 297 and run.null_windows == 0
     emotions = pd.read_csv(os.path.join(root, "results", "Emotions.csv"), na_values=["NULL"])
     assert list(emotions.columns) == ["Timestamp"] + EMOTION_COLUMNS
     # one-hot (or 0.5/0.5 for ANGER-LOW) per window; rows still sum to 1
@@ -248,14 +265,27 @@ def test_outputs_and_schema(session_copy):
     rms = pd.read_csv(os.path.join(root, "features", "emotions", "rmsSignals.csv"))
     assert list(rms.columns) == ["Timestamp"] + list(OUTPUT_RMS_COLUMNS) and len(rms) == 297
     with open(os.path.join(root, "results", "emotion_model.json"), encoding="utf-8") as fh:
-        assert json.load(fh) == {
-            "model": "classical-emotion-2.17.0",
-            "model_name": "classical-emotion",
-            "model_version": "2.17.0",
-            "feature_set": "extended_nm_a_rmsunit",
-            "kind": "classical",
-        }
+        sidecar = json.load(fh)
+    assert sidecar == {
+        "model": "classical-emotion-2.17.1",
+        "model_name": "classical-emotion",
+        "model_version": "2.17.1",
+        "feature_set": "extended_nm_a_rmsunit",
+        "kind": "classical",
+        "short_variant": True,
+        "short_feature_dir": "features/emotions_short",
+    }
     assert not os.path.exists(os.path.join(root, "features", "emotions", "model_info.json"))
+    short_emo = pd.read_csv(os.path.join(root, "features", "emotions_short", "Emotions.csv"), na_values=["NULL"])
+    assert list(short_emo.columns) == ["Timestamp"] + EMOTION_COLUMNS
+    np.testing.assert_allclose(short_emo[EMOTION_COLUMNS].dropna().sum(axis=1), 1.0, atol=1e-9)
+    short_inputs = pd.read_csv(os.path.join(root, "features", "emotions_short", "emotionClassifierInputs.csv"))
+    assert len(short_inputs.columns[1:20]) == 19
+    with open(os.path.join(root, "features", "emotions_short", "feature_set.json"), encoding="utf-8") as fh:
+        short_fs = json.load(fh)
+    assert short_fs["window_ms"] == 1000 and short_fs["hop_ms"] == 500
+    assert short_fs["producer"]["variant"] == "short"
+    assert run.short_windows > 0 and run.short_null_windows == 0
 
 
 def test_existing_outputs_are_kept_unless_forced(session_copy):
@@ -299,6 +329,7 @@ _RELEASES = (
     "2.16.3",
     "2.16.4",
     "2.17.0",
+    "2.17.1",
 )
 
 
@@ -313,10 +344,13 @@ def test_feature_set_signature_tracks_extraction_not_name():
     assert sig["2.16.3"] != sig["2.16.1"]  # ANGER-LOW under-gate changes model / gate code
     assert sig["2.16.4"] != sig["2.16.3"]  # runtime gate API changes model / predictor code
     assert sig["2.17.0"] == sig["2.16.4"]  # same feature code; classifier weights / under-gate differ
+    short_fs = feature_set_descriptor(load_model("classical-emotion-2.17.1", variant="short"))
+    assert short_fs["window_ms"] == 1000 and short_fs["hop_ms"] == 500
+    assert short_fs["signature"] != sig["2.17.1"]  # 1 s form is a different extraction geometry
     assert feature_set_descriptor(load_model("classical-emotion-2.14.0"))["signature"] == sig["2.14.0"]
 
 
-@pytest.mark.parametrize("key", ["classical-emotion-2.16.4", "classical-emotion-2.17.0"])
+@pytest.mark.parametrize("key", ["classical-emotion-2.16.4", "classical-emotion-2.17.0", "classical-emotion-2.17.1"])
 def test_rms_enable_thresholds_tunable(key):
     model = load_model(key)
     defaults = model.get_default_rms_enable_thresholds()
@@ -366,6 +400,7 @@ def test_anger_low_maps_to_half_anger_half_neutral():
         ("classical-emotion-2.16.3", "extended_nm_a_rmsunit", 19, True),
         ("classical-emotion-2.16.4", "extended_nm_a_rmsunit", 19, True),
         ("classical-emotion-2.17.0", "extended_nm_a_rmsunit", 19, True),
+        ("classical-emotion-2.17.1", "extended_nm_a_rmsunit", 19, True),
     ],
 )
 def test_outputs_and_schema_for_selectable_releases(session_copy, key, feature_set, n_features, emits_fear):
