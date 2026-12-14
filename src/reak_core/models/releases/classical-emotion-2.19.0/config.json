@@ -1,0 +1,96 @@
+{
+  "dataset_dir": "dataset",
+  "labels": [
+    "NEUTRAL",
+    "HAPPINESS",
+    "ANGER",
+    "DISGUST",
+    "FEAR",
+    "SURPRISE",
+    "SADNESS",
+    "CONTEMPT_LEFT",
+    "CONTEMPT_RIGHT"
+  ],
+  "classifier": "logistic_regression",
+  "scale_features": true,
+  "seed": 42,
+  "classifier_params": {
+    "C": 1.0,
+    "max_iter": 1000,
+    "solver": "lbfgs"
+  },
+  "split_strategy": "loso",
+  "feature_set": "extended_nm_a_rmsunit",
+  "amplitude_calibration": "none",
+  "suppress_fear": false,
+  "bandpass_hz": [
+    20.0,
+    110.0
+  ],
+  "notch_hz": 60.0,
+  "require_label_match": true,
+  "use_instruction_label": true,
+  "input_channels": [
+    "Supraorbital_L",
+    "Supraorbital_R",
+    "Zygomatic_L",
+    "Zygomatic_R",
+    "Temporal_EEG",
+    "Glabella",
+    "Temporal_R",
+    "Nasolabial"
+  ],
+  "drop_channels": [],
+  "sample_rate_hz": 250,
+  "window_samples": 500,
+  "architecture": "flat",
+  "apply_nlms": false,
+  "merge_contempt": true,
+  "exclude_subjects": [
+    "P004",
+    "P007",
+    "P008",
+    "P009",
+    "P013",
+    "P018"
+  ],
+  "rms_enable_policy": "emotion_q1_except_anger_contempt_use_neutral_q3",
+  "rms_enable_thresholds": {
+    "NEUTRAL": 0.0,
+    "HAPPINESS": 12.713593244552612,
+    "ANGER": 4.743484912527945,
+    "DISGUST": 13.60460090637207,
+    "FEAR": 16.44867467880249,
+    "SURPRISE": 11.961400032043457,
+    "SADNESS": 14.531200408935547,
+    "CONTEMPT": 4.743484912527945
+  },
+  "neutral_q3_mean_rms": 4.743484912527945,
+  "neutral_power_auto": {
+    "enabled": true,
+    "max_iters": 1,
+    "offset_mode": "any",
+    "algorithm_version": "rms_baseline_auto_v1",
+    "neutral_source": "predicted",
+    "ref_file": "eq_reference_neutral.json"
+  },
+  "runtime_tunable_gates": true,
+  "neutral_q2_mean_rms": 3.5468935244832465,
+  "base_version": "2.16.1",
+  "classifier_base": "2.19.0",
+  "rms_under_gate_labels": {},
+  "sample_policy": "2.17.0 HERMES (Anger\u2265Q2, Contempt\u2265Q2, others\u2265Q3) + unprocessed terrain Malefycia (same floor); weight share HERMES=0.33; class-balanced within domain",
+  "variants": {
+    "normal": {
+      "pipeline": "pipeline.joblib",
+      "window_samples": 500,
+      "window_seconds": 2.0
+    },
+    "short": {
+      "pipeline": "pipeline_short.joblib",
+      "window_samples": 250,
+      "window_seconds": 1.0,
+      "sample_policy": "2.19.0 recipe on 1s: HERMES 2s\u21921s split after Q2/Q3 parent floor + terrain features_1s; weight share HERMES=0.33"
+    }
+  }
+}

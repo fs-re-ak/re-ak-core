@@ -1,0 +1,186 @@
+{
+ "version": "2.19.0",
+ "hermes": {
+  "source": "D:\\REAK\\06-DataProjects\\2026-EmotionsModel\\reports\\classical-emotion-2.17.0\\cache",
+  "n_cache": 1945,
+  "n_train_shipped": 1520,
+  "exclude_pids": [
+   "P004",
+   "P007",
+   "P008",
+   "P009",
+   "P013",
+   "P018"
+  ],
+  "label_counts_9": {
+   "NEUTRAL": 214,
+   "ANGER": 197,
+   "SURPRISE": 194,
+   "SADNESS": 160,
+   "FEAR": 157,
+   "HAPPINESS": 155,
+   "CONTEMPT_RIGHT": 152,
+   "CONTEMPT_LEFT": 152,
+   "DISGUST": 139
+  },
+  "label_counts_8": {
+   "CONTEMPT": 304,
+   "NEUTRAL": 214,
+   "ANGER": 197,
+   "SURPRISE": 194,
+   "SADNESS": 160,
+   "FEAR": 157,
+   "HAPPINESS": 155,
+   "DISGUST": 139
+  }
+ },
+ "terrain": {
+  "N_target_per_class": 4453,
+  "mal_share": 0.25,
+  "session_cap_x_fair": 3.0,
+  "seed": 42,
+  "feature_source": "dataset/terrain/malefycia2026/*/features.csv (no Neutral Auto EQ)",
+  "sessions_dropped_disconnect": [
+   "175c8122-072a-474a-99fa-a316afc03854",
+   "238f4fce-857d-4a18-a304-3a926b567900",
+   "4ee6bb58-cfd6-45b2-9fd4-ef1436994a32",
+   "e9f6c16c-5113-4021-abd8-a1dd22e9ee70"
+  ],
+  "available_nonoverlap": {
+   "anger": {
+    "core": 4615,
+    "mal": 1018
+   },
+   "contempt": {
+    "core": 15899,
+    "mal": 2449
+   },
+   "disgust": {
+    "core": 3340,
+    "mal": 7453
+   },
+   "fear": {
+    "core": 10584,
+    "mal": 3881
+   },
+   "happiness": {
+    "core": 34543,
+    "mal": 22631
+   },
+   "neutral": {
+    "core": 27063,
+    "mal": 1
+   },
+   "sadness": {
+    "core": 6702,
+    "mal": 2134
+   },
+   "surprise": {
+    "core": 11861,
+    "mal": 2048
+   }
+  },
+  "drawn": {
+   "anger": {
+    "core": 3340,
+    "mal": 886
+   },
+   "contempt": {
+    "core": 3340,
+    "mal": 1113
+   },
+   "disgust": {
+    "core": 2726,
+    "mal": 1113
+   },
+   "fear": {
+    "core": 3340,
+    "mal": 1113
+   },
+   "happiness": {
+    "core": 3340,
+    "mal": 1113
+   },
+   "neutral": {
+    "core": 3340,
+    "mal": 1
+   },
+   "sadness": {
+    "core": 3340,
+    "mal": 1113
+   },
+   "surprise": {
+    "core": 3340,
+    "mal": 1113
+   }
+  },
+  "sessions_used": 133,
+  "n_before_floor": 33671,
+  "n_after_floor": 33138,
+  "label_counts_9": {
+   "FEAR": 4453,
+   "SADNESS": 4453,
+   "HAPPINESS": 4405,
+   "ANGER": 4226,
+   "SURPRISE": 4031,
+   "DISGUST": 3776,
+   "NEUTRAL": 3341,
+   "CONTEMPT_LEFT": 2232,
+   "CONTEMPT_RIGHT": 2221
+  },
+  "label_counts_8": {
+   "CONTEMPT": 4453,
+   "FEAR": 4453,
+   "SADNESS": 4453,
+   "HAPPINESS": 4405,
+   "ANGER": 4226,
+   "SURPRISE": 4031,
+   "DISGUST": 3776,
+   "NEUTRAL": 3341
+  }
+ },
+ "weights": {
+  "hermes_share_target": 0.3333333333333333,
+  "total_weight": 49707.0,
+  "weight_by_source": {
+   "hermes": 16568.999999999996,
+   "terrain": 33138.0
+  },
+  "weight_by_class": {
+   "NEUTRAL": 6213.375,
+   "HAPPINESS": 6213.375,
+   "ANGER": 6213.375,
+   "DISGUST": 6213.374999999999,
+   "FEAR": 6213.375,
+   "SURPRISE": 6213.374999999999,
+   "SADNESS": 6213.375,
+   "CONTEMPT": 6213.375
+  }
+ },
+ "rms_floor": {
+  "neutral_q2_mean_rms": 3.5468935244832465,
+  "neutral_q3_mean_rms": 4.743484912527945,
+  "policy": "NEUTRAL keep; ANGER>=Q2; CONTEMPT>=Q2; others>=Q3"
+ },
+ "features": [
+  "rms_unit_Supraorbital_L",
+  "rms_unit_Supraorbital_R",
+  "rms_unit_Zygomatic_L",
+  "rms_unit_Zygomatic_R",
+  "rms_unit_Temporal_EEG",
+  "rms_unit_Glabella",
+  "rms_unit_Temporal_R",
+  "rms_unit_Nasolabial",
+  "rms_mean",
+  "mdf_Supraorbital_L",
+  "mdf_Supraorbital_R",
+  "mdf_Zygomatic_L",
+  "mdf_Zygomatic_R",
+  "mdf_Glabella",
+  "mdf_Temporal_R",
+  "mdf_Nasolabial",
+  "asym_zyg",
+  "ant_corr_glabella_supra_l",
+  "nm_ratio_a"
+ ]
+}

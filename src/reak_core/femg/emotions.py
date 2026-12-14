@@ -5,12 +5,15 @@ Emotion inference from fEMG.
 
 Outputs (decision D10):
 
-- ``results/Emotions.csv``: one column per emotion on the 2 Hz timebase (probabilities, or a one-hot
-  of the emitted label for releases that declare it), ``NULL`` for null windows. Produced by the
+- ``results/Emotions.csv``: one column per emotion on the 2 Hz timebase. For 2.19.0+ intensity
+  releases this is CDF intensity from ungated labels (``E=I``, ``Neutral=1−I``); older releases
+  keep probabilities or one-hot of the gated label. ``NULL`` for null windows. Produced by the
   normal (2.0 s) form. Window timestamps are the centre of each analysis window (median sample time).
 - ``features/emotions/emotionClassifierInputs.csv``: per classified window, the features, the raw
   classifier label and confidence, the raw per-channel RMS (``HEAD_*_RMS``, µV) and
   ``HighRmsArtifact``.
+- ``features/emotions/intensity.csv``: intensity-product sidecar (ungated / filled label, artefact,
+  ``rms_mean``, ``mdf_mean``, ``intensity``) when the release ships a CDF.
 - ``features/emotions/rmsSignals.csv``: raw per-channel RMS of every window (NaN for null windows).
 - ``features/emotions/avgRms.csv`` and ``relabeled-samples.csv``: heuristic diagnostics.
 - ``features/emotions/feature_set.json``: descriptor of the feature columns of
@@ -31,6 +34,7 @@ import json
 import logging
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -39,6 +43,18 @@ from reak_core.constants import N_CHANNELS, OUTPUT_RMS_COLUMNS
 from reak_core.femg import heuristics
 from reak_core.femg.equalizer import scoring_spec
 from reak_core.femg.feature_set import feature_set_descriptor
+from reak_core.femg.intensity import (
+    IntensityCdf,
+    fill_labels,
+    intensity_for_label,
+    intensity_row,
+    is_artefact,
+    neutral_intensity_inverted,
+    public_label,
+    release_has_intensity,
+    window_mdf_mean,
+    window_rms_mean,
+)
 from reak_core.femg.signal import STEP_SAMPLES, WINDOW_SAMPLES, prepare, windows
 from reak_core.io.exg import load_exg
 from reak_core.models import EMOTION_COLUMNS, EmotionModel, load_model
@@ -56,11 +72,22 @@ CLASSIFIER_INPUTS = os.path.join(EMOTIONS_DIR, "emotionClassifierInputs.csv")
 RMS_SIGNALS = os.path.join(EMOTIONS_DIR, "rmsSignals.csv")
 AVG_RMS = os.path.join(EMOTIONS_DIR, "avgRms.csv")
 RELABELED = os.path.join(EMOTIONS_DIR, "relabeled-samples.csv")
+INTENSITY_CSV = "intensity.csv"
 FEATURE_SET = os.path.join(EMOTIONS_DIR, "feature_set.json")
 SCORING_MODEL = os.path.join(EMOTIONS_DIR, "scoring_model.json")
 _LEGACY_SIDECAR = os.path.join(EMOTIONS_DIR, "model_info.json")
 
 RMS_COLUMNS = list(OUTPUT_RMS_COLUMNS)
+_INTENSITY_COLUMNS = [
+    "Timestamp",
+    "UngatedLabel",
+    "Artefact",
+    "FilledLabel",
+    "rms_mean",
+    "mdf_mean",
+    "intensity",
+    "neutral_intensity_inverted",
+]
 
 
 @dataclass
@@ -176,6 +203,32 @@ def write_scoring_model(session_root: str, model: EmotionModel, *, features_dir:
         json.dump(spec, fh, indent=2)
 
 
+def _model_uses_intensity(model: EmotionModel) -> bool:
+    if getattr(model.postprocess, "intensity_product", False):
+        return True
+    release_dir = model.info.release_dir
+    if release_dir is None and hasattr(model, "release"):
+        release_dir = model.release.path
+    return release_has_intensity(release_dir)
+
+
+def _load_intensity_cdf(model: EmotionModel) -> IntensityCdf:
+    release_dir = model.info.release_dir
+    if release_dir is None and hasattr(model, "release"):
+        release_dir = model.release.path
+    if release_dir is None:
+        raise FileNotFoundError(f"{model.info.key}: intensity CDF path unknown")
+    return IntensityCdf.load(Path(release_dir) / "intensity_rms_cdf.npz")
+
+
+def _predict_window(model: EmotionModel, samples: np.ndarray, *, ungated: bool) -> EmotionWindowResult:
+    if ungated:
+        predict_ungated = getattr(model, "predict_ungated", None)
+        if callable(predict_ungated):
+            return predict_ungated(samples)
+    return model.predict(samples)
+
+
 def _classify_recording(
     model: EmotionModel,
     filtered: np.ndarray,
@@ -184,15 +237,20 @@ def _classify_recording(
     window: int,
     step: int,
     post,
-) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, int, int]:
-    """Run one form over the filtered recording; returns emotion, inputs, rms, relabeled, n_win, n_null."""
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame | None, int, int]:
+    """Run one form over the filtered recording.
+
+    Returns emotion, inputs, rms, relabeled, optional intensity sidecar, n_win, n_null.
+    """
     all_windows = list(windows(filtered, timestamps, window=window, step=step))
+    empty_intensity = pd.DataFrame(columns=_INTENSITY_COLUMNS)
     if not all_windows:
         return (
             pd.DataFrame(columns=["Timestamp"] + EMOTION_COLUMNS),
             pd.DataFrame(),
             pd.DataFrame(columns=["Timestamp"] + RMS_COLUMNS),
             pd.DataFrame(columns=["Timestamp"] + heuristics.AUDIT_COLUMNS),
+            empty_intensity,
             0,
             0,
         )
@@ -204,14 +262,23 @@ def _classify_recording(
     else:
         logger.warning("No valid window for subject calibration (%s)", getattr(model, "variant", "normal"))
 
+    use_intensity = _model_uses_intensity(model)
+    cdf = _load_intensity_cdf(model) if use_intensity else None
+
     emotion_rows, rms_rows, model_rows = [], [], []
+    ungated_labels: list[str] = []
+    artefact_flags: list[bool] = []
+    rms_means: list[float] = []
+    mdf_means: list[float] = []
+    valid_timestamps: list[float] = []
+    valid_positions: list[int] = []
+
     for window_row in all_windows:
         if window_row.is_null:
             emotion_rows.append([window_row.timestamp] + [np.nan] * len(EMOTION_COLUMNS))
             rms_rows.append([window_row.timestamp] + [np.nan] * N_CHANNELS)
             continue
-        result = model.predict(window_row.samples)
-        emotion_rows.append([window_row.timestamp] + _intensities(result, post.one_hot))
+        result = _predict_window(model, window_row.samples, ungated=use_intensity)
         rms_rows.append([window_row.timestamp] + result.channel_rms.tolist())
         model_rows.append(
             [window_row.timestamp]
@@ -219,6 +286,45 @@ def _classify_recording(
             + [_feature_label(result), _confidence(result, post.one_hot)]
             + result.channel_rms.tolist()
         )
+        if use_intensity:
+            label = public_label(result)
+            rms_mean = window_rms_mean(result, model.feature_columns)
+            mdf_mean = window_mdf_mean(result, model.feature_columns)
+            ungated_labels.append(label)
+            artefact_flags.append(is_artefact(rms_mean, mdf_mean))
+            rms_means.append(rms_mean)
+            mdf_means.append(mdf_mean)
+            valid_timestamps.append(float(window_row.timestamp))
+            valid_positions.append(len(emotion_rows))
+            emotion_rows.append([window_row.timestamp] + [np.nan] * len(EMOTION_COLUMNS))  # filled below
+        else:
+            emotion_rows.append([window_row.timestamp] + _intensities(result, post.one_hot))
+
+    intensity_df: pd.DataFrame | None = None
+    if use_intensity and cdf is not None:
+        filled = fill_labels(
+            np.asarray(valid_timestamps, dtype=np.float64),
+            ungated_labels,
+            np.asarray(artefact_flags, dtype=bool),
+            causal=False,
+        )
+        intensity_rows = []
+        for i, pos in enumerate(valid_positions):
+            intensity = intensity_for_label(cdf, filled[i], rms_means[i])
+            emotion_rows[pos] = [emotion_rows[pos][0]] + intensity_row(filled[i], intensity)
+            intensity_rows.append(
+                [
+                    emotion_rows[pos][0],
+                    ungated_labels[i],
+                    bool(artefact_flags[i]),
+                    filled[i],
+                    rms_means[i],
+                    mdf_means[i],
+                    intensity,
+                    neutral_intensity_inverted(cdf, rms_means[i]),
+                ]
+            )
+        intensity_df = pd.DataFrame(intensity_rows, columns=_INTENSITY_COLUMNS)
 
     emo_df = pd.DataFrame(emotion_rows, columns=["Timestamp"] + EMOTION_COLUMNS)
     inputs_columns = ["Timestamp"] + model.feature_columns + ["PredictedLabel", "PredictedConfidence"] + RMS_COLUMNS
@@ -232,12 +338,13 @@ def _classify_recording(
         else pd.DataFrame(columns=["Timestamp"] + RMS_COLUMNS + ["PredictedLabel", "PredictedConfidence"])
     )
     audit = []
-    if post.high_rms_enabled and not model_df.empty:
+    # Intensity product uses its own artefact fill; skip the legacy sum-RMS 200 µV relabel.
+    if (not use_intensity) and post.high_rms_enabled and not model_df.empty:
         model_df, emo_df, rel = heuristics.apply_high_rms(
             model_df, emo_df, RMS_COLUMNS, post.high_rms_threshold_uv, post.high_rms_max_gap_windows
         )
         audit.append(rel)
-    if post.low_confidence_enabled and not model_df.empty:
+    if (not use_intensity) and post.low_confidence_enabled and not model_df.empty:
         model_df, emo_df, rel = heuristics.apply_low_confidence(model_df, emo_df, post.low_confidence_threshold)
         audit.append(rel)
     non_empty = [a for a in audit if not a.empty]
@@ -248,7 +355,7 @@ def _classify_recording(
     )
     rms_df = pd.DataFrame(np.asarray(rms_rows, dtype=float), columns=["Timestamp"] + RMS_COLUMNS)
     n_null = sum(1 for w in all_windows if w.is_null)
-    return emo_df, inputs_df, rms_df, relabeled, len(all_windows), n_null
+    return emo_df, inputs_df, rms_df, relabeled, intensity_df, len(all_windows), n_null
 
 
 def _write_feature_tree(
@@ -261,12 +368,18 @@ def _write_feature_tree(
     relabeled: pd.DataFrame,
     *,
     write_emotions_csv: bool,
+    intensity_df: pd.DataFrame | None = None,
 ) -> None:
     out = os.path.join(session_root, features_dir)
     os.makedirs(out, exist_ok=True)
     inputs_df.to_csv(os.path.join(out, "emotionClassifierInputs.csv"), index=False)
     rms_df.to_csv(os.path.join(out, "rmsSignals.csv"), index=False)
     relabeled.to_csv(os.path.join(out, "relabeled-samples.csv"), index=False)
+    intensity_path = os.path.join(out, INTENSITY_CSV)
+    if intensity_df is not None and not intensity_df.empty:
+        intensity_df.to_csv(intensity_path, index=False)
+    elif os.path.isfile(intensity_path):
+        os.remove(intensity_path)
     if not inputs_df.empty and {"PredictedLabel", "PredictedConfidence"}.issubset(inputs_df.columns):
         avg_src = inputs_df[["Timestamp", "PredictedLabel", "PredictedConfidence"]].copy()
         avg_rms = (
@@ -295,7 +408,7 @@ def _run_short_pass(
     post = short_model.postprocess.with_overrides(**post_overrides)
     window = int(getattr(short_model, "window_samples", 250))
     step = int(getattr(short_model, "step_samples", STEP_SAMPLES))
-    emo_df, inputs_df, rms_df, relabeled, n_win, n_null = _classify_recording(
+    emo_df, inputs_df, rms_df, relabeled, intensity_df, n_win, n_null = _classify_recording(
         short_model, filtered, timestamps, window=window, step=step, post=post
     )
     if n_win == 0:
@@ -310,6 +423,7 @@ def _run_short_pass(
         rms_df,
         relabeled,
         write_emotions_csv=True,
+        intensity_df=intensity_df,
     )
     logger.info("Short emotions with %s: %d windows, %d null", model_key, n_win, n_null)
     return n_win, n_null
@@ -328,11 +442,12 @@ def compute_emotions(
 ) -> EmotionRun | None:
     """Compute and write the emotion outputs of a session.
 
-    ``model`` is a model key or alias (default ``standard-latest`` → 2.17.1) or a loaded model.
+    ``model`` is a model key or alias (default ``standard-latest`` → 2.19.0) or a loaded model.
     The post-processing parameters override the release defaults (decision D8). Existing outputs
     produced by the same model are kept unless ``force`` is set. When the release ships a short
-    form, that pass is also written under ``features/emotions_short/``. Returns ``None`` when the
-    session has no usable EXG.
+    form, that pass is also written under ``features/emotions_short/``. Intensity-product releases
+    (2.19.0+) write CDF intensity rows and skip the legacy sum-RMS relabel. Returns ``None`` when
+    the session has no usable EXG.
     """
     if not isinstance(model, EmotionModel):
         model = load_model(model)
@@ -386,7 +501,7 @@ def compute_emotions(
     filtered, _ = prepare(recording.data, model.preprocess)
     window = int(getattr(model, "window_samples", WINDOW_SAMPLES))
     step = int(getattr(model, "step_samples", STEP_SAMPLES))
-    emo_df, inputs_df, rms_df, relabeled, n_win, n_null = _classify_recording(
+    emo_df, inputs_df, rms_df, relabeled, intensity_df, n_win, n_null = _classify_recording(
         model, filtered, recording.timestamps, window=window, step=step, post=post
     )
     if n_win == 0:
@@ -403,6 +518,7 @@ def compute_emotions(
         rms_df,
         relabeled,
         write_emotions_csv=False,
+        intensity_df=intensity_df,
     )
     snap_to_timebase(emo_df).to_csv(os.path.join(session_root, EMOTIONS_CSV), na_rep="NULL", index=False)
 

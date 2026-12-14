@@ -4,11 +4,13 @@
 **Entry point:** `compute_emotions(session_root, model=None)`  
 **Primary output:** `results/Emotions.csv`
 
-Moment-to-moment emotion intensities from the 8-channel Hermes EXG recording. The default model is the alias `standard-latest`, which resolves to **classical-emotion 2.17.1**. `classical-emotion` remains the alias for 2.5.0. Selectable releases also include **2.5.0–2.17.0**. All are loaded from `reak_core.models.releases` after their manifest checksums match. Their README and INTEGRATION files still describe copying the release folder into another project; that text is part of the checksummed release and is not the install path.
+Moment-to-moment emotion intensities from the 8-channel Hermes EXG recording. The default model is the alias `standard-latest`, which resolves to **classical-emotion 2.19.0**. `classical-emotion` remains the alias for 2.5.0. Selectable releases also include **2.5.0–2.17.1**. All are loaded from `reak_core.models.releases` after their manifest checksums match. Their README and INTEGRATION files still describe copying the release folder into another project; that text is part of the checksummed release and is not the install path.
 
 **Window timestamps** are the **centre** of each analysis window (median of the sample times in the window). Cognition keeps its own windowing and is not affected by emotion window length.
 
-**2.17.1 dual forms.** The normal form (2.0 s / hop 0.5 s) writes `results/Emotions.csv` and `features/emotions/`. When the release ships a short form, a second pass always runs with a **1.0 s** window and an **operational hop of 0.5 s** (training used non-overlapping 1 s windows) and writes under `features/emotions_short/` (`Emotions.csv`, `emotionClassifierInputs.csv`, `rmsSignals.csv`, `feature_set.json`, …). Load the short classifier with `load_model(key, variant="short")`.
+**2.19.0 intensity product.** Canonical `results/Emotions.csv` is **CDF intensity** from **ungated** labels (Neutral Auto + classifier only; RMS enable floors are not applied on this path). After artefact fill (mean channel-RMS ≥ 100 µV or mean EMG MDF < 35.5 Hz → nearest clean within 3.05 s, else Neutral), non-Neutral rows are `E=I`, `Neutral=1−I`; Neutral rows are `Neutral=1`. Detail lives in `features/emotions/intensity.csv`. The legacy sum-RMS 200 µV relabel is not used on this path. Dual forms: normal and short both operate at **hop 0.5 s**.
+
+**Dual forms (2.17.1+).** The normal form (2.0 s / hop 0.5 s) writes `results/Emotions.csv` and `features/emotions/`. When the release ships a short form, a second pass always runs with a **1.0 s** window and an **operational hop of 0.5 s** and writes under `features/emotions_short/` (`Emotions.csv`, `emotionClassifierInputs.csv`, `rmsSignals.csv`, `feature_set.json`, …). Load the short classifier with `load_model(key, variant="short")`.
 
 ## Input and invalid samples
 
@@ -26,7 +28,8 @@ Preparation, in `reak_core.femg.signal`:
 
 | Release | Filter | `Emotions.csv` cells | Notes |
 |---|---|---|---|
-| classical-emotion 2.17.1 (default) | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Same runtime as 2.17.0 (Neutral Auto + RMS enable floors, **tunable**); under-gate → Neutral. Classifier adds FS004 `ANGER_LOW` windows labeled ANGER. Dual forms: normal 2 s → `results/Emotions.csv`; short 1 s / hop 0.5 s → `features/emotions_short/`. Fear is emitted. Do not apply NLMS |
+| classical-emotion 2.19.0 (default) | 60 Hz notch, then 20–110 Hz | Intensity: `E=I`, `Neutral=1−I` (ungated + artefact fill + CDF) | Dual forms at hop 0.5 s. Intensity path ignores RMS enable floors; Gates API remains for older gated use. Short → `features/emotions_short/`. Fear is emitted. Do not apply NLMS |
+| classical-emotion 2.17.1 | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Same runtime as 2.17.0 (Neutral Auto + RMS enable floors, **tunable**); under-gate → Neutral. Classifier adds FS004 `ANGER_LOW` windows labeled ANGER. Dual forms: normal 2 s → `results/Emotions.csv`; short 1 s / hop 0.5 s → `features/emotions_short/`. Fear is emitted. Do not apply NLMS |
 | classical-emotion 2.17.0 | 60 Hz notch, then 20–110 Hz | One-hot of the emitted label: 1 and 0 | Retrained keep-all Anger+Contempt; 2.16.1 runtime (Neutral Auto + RMS enable floors, **tunable**); under-gate → Neutral (not `ANGER-LOW`). Fear is emitted. Do not apply NLMS |
 | classical-emotion 2.16.4 | 60 Hz notch, then 20–110 Hz | One-hot, except under-gate Anger (`ANGER-LOW`) → 0.5 Anger + 0.5 Neutral | Same as 2.16.3; per-emotion RMS enable floors are tunable at runtime (`set_rms_enable_thresholds`). Fear is emitted. Do not apply NLMS |
 | classical-emotion 2.16.3 | 60 Hz notch, then 20–110 Hz | One-hot, except under-gate Anger (`ANGER-LOW`) → 0.5 Anger + 0.5 Neutral | Same as 2.16.1; under-gate Anger is logged as `ANGER-LOW` in `PredictedLabel` only. Fear is emitted. Do not apply NLMS |
@@ -45,7 +48,7 @@ Preparation, in `reak_core.femg.signal`:
 
 Columns, in order: `Neutral`, `Happiness`, `Anger`, `Surprise`, `Contempt`, `Disgust`, `Fear`, `Sadness`.
 
-High-RMS and low-confidence relabeling run on every wrapper (decision D8). Defaults are in each release manifest and can be overridden on `compute_emotions`. For 2.6.0–2.17.1 the high-RMS gate is on, at 200 µV, filling gaps of up to 6 windows, and low-confidence relabeling is off. 2.9.0 and 2.10.0 already turn a below-threshold emotion into NEUTRAL inside the release; the wrapper does not apply a second low-confidence pass. Low-confidence relabeling is on for 2.5.0 (threshold 0.3).
+High-RMS and low-confidence relabeling run on gated / one-hot wrappers (decision D8). Defaults are in each release manifest and can be overridden on `compute_emotions`. For 2.6.0–2.17.1 the high-RMS gate is on, at 200 µV, filling gaps of up to 6 windows, and low-confidence relabeling is off. Intensity-product releases (2.19.0+) skip that sum-RMS relabel and use the intensity artefact rule instead. 2.9.0 and 2.10.0 already turn a below-threshold emotion into NEUTRAL inside the release; the wrapper does not apply a second low-confidence pass. Low-confidence relabeling is on for 2.5.0 (threshold 0.3).
 
 ## Output timebase
 
