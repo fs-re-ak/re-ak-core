@@ -485,6 +485,17 @@ def test_high_rms_heuristic_threshold_is_a_parameter(session_copy):
     assert intensity.model == "classical-emotion-2.19.0" and intensity.relabeled_high_rms == 0
 
 
+def test_avg_rms_holds_labels_after_high_rms_relabel(session_copy):
+    root, run = _run(session_copy, "emg_rms_threshold", "classical-emotion-2.14.0")
+    features = os.path.join(root, "features", "emotions")
+    avg = pd.read_csv(os.path.join(features, "avgRms.csv"))
+    raw = pd.read_csv(os.path.join(features, "emotionClassifierInputs.csv"))
+    relabeled = pd.read_csv(os.path.join(features, "relabeled-samples.csv"))
+    changed = avg.loc[avg["PredictedLabel"] != raw["PredictedLabel"], "Timestamp"]
+    assert run.relabeled_high_rms > 0 and len(changed) > 0
+    assert set(changed) <= set(relabeled["Timestamp"])
+
+
 def test_low_confidence_only_for_2_5_0(session_copy):
     _, m25 = _run(session_copy, "baseline", "classical-emotion-2.5.0")
     _, m26 = _run(session_copy, "baseline", "classical-emotion-2.6.0")

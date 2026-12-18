@@ -237,16 +237,18 @@ def _classify_recording(
     window: int,
     step: int,
     post,
-) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame | None, int, int]:
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame | None, int, int]:
     """Run one form over the filtered recording.
 
-    Returns emotion, inputs, rms, relabeled, optional intensity sidecar, n_win, n_null.
+    Returns emotion, inputs, labels after the heuristics, rms, relabeled, optional intensity sidecar,
+    n_win, n_null. Intensity releases skip the heuristics: their labels are the classifier's.
     """
     all_windows = list(windows(filtered, timestamps, window=window, step=step))
     empty_intensity = pd.DataFrame(columns=_INTENSITY_COLUMNS)
     if not all_windows:
         return (
             pd.DataFrame(columns=["Timestamp"] + EMOTION_COLUMNS),
+            pd.DataFrame(),
             pd.DataFrame(),
             pd.DataFrame(columns=["Timestamp"] + RMS_COLUMNS),
             pd.DataFrame(columns=["Timestamp"] + heuristics.AUDIT_COLUMNS),
@@ -355,7 +357,7 @@ def _classify_recording(
     )
     rms_df = pd.DataFrame(np.asarray(rms_rows, dtype=float), columns=["Timestamp"] + RMS_COLUMNS)
     n_null = sum(1 for w in all_windows if w.is_null)
-    return emo_df, inputs_df, rms_df, relabeled, intensity_df, len(all_windows), n_null
+    return emo_df, inputs_df, model_df, rms_df, relabeled, intensity_df, len(all_windows), n_null
 
 
 def _write_feature_tree(
@@ -364,6 +366,7 @@ def _write_feature_tree(
     model: EmotionModel,
     emo_df: pd.DataFrame,
     inputs_df: pd.DataFrame,
+    labels_df: pd.DataFrame,
     rms_df: pd.DataFrame,
     relabeled: pd.DataFrame,
     *,
@@ -380,14 +383,10 @@ def _write_feature_tree(
         intensity_df.to_csv(intensity_path, index=False)
     elif os.path.isfile(intensity_path):
         os.remove(intensity_path)
-    if not inputs_df.empty and {"PredictedLabel", "PredictedConfidence"}.issubset(inputs_df.columns):
-        avg_src = inputs_df[["Timestamp", "PredictedLabel", "PredictedConfidence"]].copy()
-        avg_rms = (
-            inputs_df[RMS_COLUMNS].mean(axis=1)
-            if set(RMS_COLUMNS) <= set(inputs_df.columns)
-            else np.nan
-        )
-        avg_src.insert(1, "AvgRMS", avg_rms)
+    # Labels after the heuristics, as in Emotions.csv (raw ones: emotionClassifierInputs.csv).
+    if not labels_df.empty:
+        avg_src = labels_df[["Timestamp", "PredictedLabel", "PredictedConfidence"]].copy()
+        avg_src.insert(1, "AvgRMS", labels_df[RMS_COLUMNS].mean(axis=1))
     else:
         avg_src = pd.DataFrame(columns=["Timestamp", "AvgRMS", "PredictedLabel", "PredictedConfidence"])
     avg_src.to_csv(os.path.join(out, "avgRms.csv"), index=False)
@@ -408,7 +407,7 @@ def _run_short_pass(
     post = short_model.postprocess.with_overrides(**post_overrides)
     window = int(getattr(short_model, "window_samples", 250))
     step = int(getattr(short_model, "step_samples", STEP_SAMPLES))
-    emo_df, inputs_df, rms_df, relabeled, intensity_df, n_win, n_null = _classify_recording(
+    emo_df, inputs_df, labels_df, rms_df, relabeled, intensity_df, n_win, n_null = _classify_recording(
         short_model, filtered, timestamps, window=window, step=step, post=post
     )
     if n_win == 0:
@@ -420,6 +419,7 @@ def _run_short_pass(
         short_model,
         emo_df,
         inputs_df,
+        labels_df,
         rms_df,
         relabeled,
         write_emotions_csv=True,
@@ -501,7 +501,7 @@ def compute_emotions(
     filtered, _ = prepare(recording.data, model.preprocess)
     window = int(getattr(model, "window_samples", WINDOW_SAMPLES))
     step = int(getattr(model, "step_samples", STEP_SAMPLES))
-    emo_df, inputs_df, rms_df, relabeled, intensity_df, n_win, n_null = _classify_recording(
+    emo_df, inputs_df, labels_df, rms_df, relabeled, intensity_df, n_win, n_null = _classify_recording(
         model, filtered, recording.timestamps, window=window, step=step, post=post
     )
     if n_win == 0:
@@ -515,6 +515,7 @@ def compute_emotions(
         model,
         emo_df,
         inputs_df,
+        labels_df,
         rms_df,
         relabeled,
         write_emotions_csv=False,
