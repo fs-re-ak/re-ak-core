@@ -5,6 +5,16 @@ that is not backward compatible in the public API or in the output format (files
 major version. A bug fix that corrects output values without changing their format is a patch release, and is
 listed under "Fixed" with the affected files.
 
+## 1.10.0
+
+- fix(femg): write the corrected labels to avgRms.csv again
+- feat(models): make classical-emotion 2.19.0 the intensity default
+- feat(models): run classical-emotion 2.17.1 normal and short forms
+- feat(models): make classical-emotion 2.17.1 the default
+- fix(models): replace classical-emotion 2.17.0 with gated package as default
+- feat(models): add selectable classical-emotion 2.17.0
+- feat(models): add classical-emotion 2.16.4 as default with runtime RMS gates
+
 ## 1.9.0
 
 - feat(models): add classical-emotion 2.16.3 as default with ANGER-LOW mapping
